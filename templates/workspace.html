@@ -154,41 +154,119 @@
       </div>
     </section>
 
-    <!-- Optional extras, tucked away -->
-    <details class="more">
-      <summary>Optional: add your own items (Spotify playlist or CSV)</summary>
-      <section class="panel" style="margin-top:0.8rem;">
-        <div id="musicInputBox">
-          <h3>Add a Spotify playlist</h3>
-          <p class="muted-note">Paste a public playlist link and its tracks join the Music graph.</p>
+    <!-- Upload Centre: add your own items to ANY domain -->
+    <section class="step" id="uploadCentre">
+      <div class="step-head">
+        <span class="step-num">+</span>
+        <div>
+          <h2>Add your own items</h2>
+          <p>Type them, upload a file, or paste study notes — they join the graph instantly and are remembered on this device.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <!-- combine vs only-mine -->
+        <div class="control-block" style="max-width:520px;">
+          <label>Which items should the engine use?</label>
+          <div class="weight-toggle">
+            <button class="w-btn mode-btn active" data-mode="merge" type="button">Built-in + mine</button>
+            <button class="w-btn mode-btn" data-mode="custom_only" type="button">Only my uploads</button>
+          </div>
+          <span class="hint">“Only my uploads” tests your data alone, without the sample items.</span>
+        </div>
+
+        <!-- file upload (all domains) -->
+        <h3 style="margin-top:1.4rem;">Upload a file</h3>
+        <p class="muted-note">CSV or JSON for any domain. For Study, also .txt / .md notes — headings become topics.</p>
+        <div class="inline-form">
+          <input type="file" id="fileInput" accept=".csv,.json,.txt,.md" />
+          <button class="btn-secondary" id="importFileBtn" type="button">Upload file</button>
+        </div>
+        <div class="csv-box">
+          <label for="csvInput">…or paste CSV rows / JSON</label>
+          <textarea id="csvInput" rows="3" placeholder="Music: title,artist,genre,bpm,energy&#10;Night Drive,My Band,Synthwave,122,0.8"></textarea>
           <div class="inline-form">
-            <input type="text" id="spotifyUrlInput" placeholder="https://open.spotify.com/playlist/..." />
-            <button class="btn-secondary" id="importSpotifyBtn" type="button">Add playlist</button>
+            <button class="btn-ghost" id="importCsvBtn" type="button">Add pasted rows</button>
           </div>
         </div>
 
-        <div id="moviesInputBox" class="hidden">
-          <h3>Movies</h3>
-          <p class="muted-note">Movies link to IMDb, Letterboxd and JustWatch from the item details above. Use the CSV box below to add your own titles.</p>
+        <!-- MUSIC: manual + spotify -->
+        <div id="musicInputBox" style="margin-top:1.4rem;">
+          <h3>Add a song yourself</h3>
+          <form id="musicForm" class="add-form">
+            <input type="text" id="mTitle" placeholder="Song title *" required />
+            <input type="text" id="mArtist" placeholder="Artist" />
+            <input type="text" id="mGenre" placeholder="Genre (e.g. Synthwave)" />
+            <input type="number" id="mBpm" placeholder="BPM" min="40" max="240" />
+            <input type="number" id="mEnergy" placeholder="Energy 0–1" min="0" max="1" step="0.01" />
+            <input type="url" id="mLink" placeholder="Optional link (YouTube/Spotify…)" />
+            <button class="btn-secondary" type="submit">Add song</button>
+          </form>
+          <p class="muted-note" style="margin-top:0.8rem;">Missing BPM/energy/genre? The engine estimates them from the title &amp; genre.</p>
+          <div class="inline-form">
+            <input type="text" id="spotifyUrlInput" placeholder="…or paste a public Spotify playlist link" />
+            <button class="btn-ghost" id="importSpotifyBtn" type="button">Add playlist</button>
+          </div>
         </div>
 
-        <div id="studyInputBox" class="hidden">
-          <h3>Focus on one course</h3>
+        <!-- MOVIES: manual -->
+        <div id="moviesInputBox" class="hidden" style="margin-top:1.4rem;">
+          <h3>Add a movie yourself</h3>
+          <form id="movieForm" class="add-form">
+            <input type="text" id="vTitle" placeholder="Movie title *" required />
+            <input type="number" id="vYear" placeholder="Year" min="1900" max="2100" />
+            <input type="text" id="vDirector" placeholder="Director" />
+            <input type="text" id="vGenres" placeholder="Genres, comma separated" />
+            <input type="text" id="vMood" placeholder="Mood (e.g. Dark &amp; Intense)" />
+            <input type="text" id="vActors" placeholder="Actors, comma separated" />
+            <input type="url" id="vLink" placeholder="Optional link (IMDb/Letterboxd…)" />
+            <button class="btn-secondary" type="submit">Add movie</button>
+          </form>
+        </div>
+
+        <!-- STUDY: manual topic + course filter + notes -->
+        <div id="studyInputBox" class="hidden" style="margin-top:1.4rem;">
+          <h3>Add a study topic yourself</h3>
+          <form id="studyForm" class="add-form">
+            <input type="text" id="sTitle" placeholder="Topic title *" required />
+            <input type="text" id="sCourse" list="courseList" placeholder="Course / subject (type your own, e.g. Operating Systems)" />
+            <datalist id="courseList"></datalist>
+            <input type="number" id="sDifficulty" placeholder="Difficulty 1–10" min="1" max="10" />
+            <input type="number" id="sHours" placeholder="Study hours" min="0.5" max="40" step="0.5" />
+            <input type="text" id="sPrereqs" placeholder="Comes after (titles or IDs, comma separated)" />
+            <button class="btn-secondary" type="submit">Add topic</button>
+          </form>
+
+          <h3 style="margin-top:1.2rem;">…or turn your notes into topics</h3>
+          <p class="muted-note">Use a heading per topic (# Topic, or Topic: …). Topics link in order, so your notes become a learning path.</p>
+          <div class="control-block" style="max-width:420px; margin-top:0.6rem;">
+            <label for="notesCourse">Course name for these notes</label>
+            <input type="text" id="notesCourse" placeholder="e.g. COMP-340L" />
+          </div>
+          <div class="csv-box">
+            <label for="notesInput">Paste your notes</label>
+            <textarea id="notesInput" rows="6" placeholder="# Graph Basics&#10;Nodes and edges…&#10;&#10;# BFS and DFS&#10;Queues and stacks…"></textarea>
+            <div class="inline-form">
+              <button class="btn-ghost" id="importNotesBtn" type="button">Turn notes into topics</button>
+            </div>
+          </div>
+
+          <h3 style="margin-top:1.2rem;">Focus on one course</h3>
           <div class="inline-form">
-            <input type="text" id="courseFilterInput" placeholder="e.g. AI &amp; Algorithms or Cybersecurity" />
+            <input type="text" id="courseFilterInput" placeholder="e.g. AI &amp; Algorithms or Cybersecurity" list="courseList" />
             <button class="btn-secondary" id="applyCourseBtn" type="button">Show only this course</button>
           </div>
         </div>
 
-        <div class="csv-box">
-          <label for="csvInput">Add items from CSV (one row per item)</label>
-          <textarea id="csvInput" rows="2" placeholder="title,artist,genre,bpm,energy&#10;Night Drive,My Band,Synthwave,122,0.8"></textarea>
-          <div class="inline-form">
-            <button class="btn-ghost" id="importCsvBtn" type="button">Add CSV items</button>
-          </div>
+        <!-- your uploaded items -->
+        <h3 style="margin-top:1.6rem;">Your uploaded items (<span id="customCount">0</span>)</h3>
+        <p class="muted-note">These are saved on this device and sent to the engine with every search. Remove any item, or clear this domain.</p>
+        <div id="customList" class="node-list" style="max-height:220px;"></div>
+        <div class="inline-form">
+          <button class="btn-ghost" id="clearCustomBtn" type="button">Clear all my uploads in this domain</button>
         </div>
       </section>
-    </details>
+    </section>
   </div>
 
   <script src="{{ url_for('static', filename='app.js') }}?v=5"></script>

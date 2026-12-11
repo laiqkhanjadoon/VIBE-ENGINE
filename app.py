@@ -4,7 +4,7 @@ import os
 from typing import Any, Dict, List
 from flask import Flask, jsonify, render_template, request
 
-from engine.importer import import_from_spotify_link, parse_csv_items
+from engine.importer import import_from_spotify_link, parse_csv_items, parse_file_text
 from engine.search import (
     MOOD_PRESETS,
     build_domain_graph,
@@ -39,6 +39,19 @@ def merge_items(base_items: List[Dict[str, Any]], extra_items: List[Dict[str, An
     return combined
 
 
+def select_items(domain: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Combine built-in samples with the user's uploads per `mode`.
+
+    mode="merge" (default): built-ins + uploads.
+    mode="custom_only": uploads only (clean test of the user's own data).
+    Falls back to built-ins if custom_only would leave the graph empty.
+    """
+    extra_items = payload.get("custom_items") or []
+    if str(payload.get("mode", "merge")).lower() == "custom_only" and extra_items:
+        return list(extra_items)
+    return merge_items(load_base_dataset(domain), extra_items)
+
+
 @app.route("/")
 def index() -> str:
     return render_template("index.html", presets=MOOD_PRESETS)
@@ -70,7 +83,7 @@ def api_graph() -> Any:
     mood_key = payload.get("mood")
     course_filter = str(payload.get("course_filter", "")).strip().lower()
 
-    items = merge_items(load_base_dataset(domain), extra_items)
+    items = select_items(domain, payload)
     if domain == "study" and course_filter:
         filtered = [
             x for x in items
@@ -112,7 +125,7 @@ def api_search() -> Any:
     blocked_ids = set(str(x) for x in (payload.get("blocked_ids") or []))
     mood_key = payload.get("mood")
 
-    items = merge_items(load_base_dataset(domain), extra_items)
+    items = select_items(domain, payload)
     nodes, adj = build_domain_graph(domain, items, blocked_ids=blocked_ids, mood_key=mood_key)
 
     bfs_res = run_bfs(adj, start_id, goal_id)
@@ -144,6 +157,28 @@ def api_import_csv() -> Any:
         return jsonify({"ok": False, "error": "CSV content is empty.", "items": []})
     items = parse_csv_items(csv_text, domain)
     return jsonify({"ok": True, "items": items})
+
+
+@app.route("/api/import/file", methods=["POST"])
+def api_import_file() -> Any:
+    """Uploaded file (.csv/.json/.txt/.md) or pasted notes -> graph items.
+
+    The browser reads the file as text and posts {domain, filename, text,
+    course}; parsing happens here in pure Python so the graph/search logic
+    stays identical for built-in and uploaded data. Nothing is written to
+    disk — the returned items live in the browser (localStorage) and are
+    sent back with /api/graph and /api/search, which keeps this
+    serverless/Vercel-safe.
+    """
+    payload = request.get_json(force=True, silent=True) or {}
+    domain = str(payload.get("domain", "music")).lower()
+    filename = str(payload.get("filename", "")).strip()
+    text = str(payload.get("text", ""))
+    course = str(payload.get("course", "")).strip()
+    if not text.strip():
+        return jsonify({"ok": False, "error": "That file looks empty.", "items": []})
+    result = parse_file_text(text, filename, domain, course=course)
+    return jsonify(result)
 
 
 if __name__ == "__main__":

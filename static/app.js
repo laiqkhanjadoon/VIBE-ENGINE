@@ -209,10 +209,37 @@ const state = {
   edges: [],
   nodeMap: {},
   customItems: { music: [], movies: [], study: [] },
+  mode: "merge",
   blockedIds: { music: new Set(), movies: new Set(), study: new Set() },
   selectedNodeId: null,
   activePathIds: new Set(),
 };
+
+/* ===== Persistence: uploads live in localStorage (Vercel-safe) ===== */
+const STORE_KEY = "vibe-custom-items-v1";
+
+function saveCustomItems() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      items: state.customItems,
+      mode: state.mode,
+    }));
+  } catch (e) { /* private mode — uploads just won't persist */ }
+}
+
+function loadCustomItems() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.items) state.customItems = { music: [], movies: [], study: [], ...saved.items };
+    if (saved.mode) state.mode = saved.mode === "custom_only" ? "custom_only" : "merge";
+  } catch (e) { /* corrupted storage — start clean */ }
+}
+
+function uid(prefix) {
+  return `${prefix}_${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
+}
 
 function setStatus(msg) {
   const el = document.getElementById("statusMsg");
@@ -232,6 +259,7 @@ async function refreshGraph() {
     body: JSON.stringify({
       domain: state.domain,
       custom_items: state.customItems[state.domain],
+      mode: state.mode,
       blocked_ids: Array.from(state.blockedIds[state.domain]),
       mood: state.mood || null,
       course_filter: state.courseFilter,
@@ -247,6 +275,8 @@ async function refreshGraph() {
   populateSelects();
   renderNodeList();
   renderGraph();
+  renderCustomList();
+  refreshCourseList();
 
   if (state.domain === "study" && data.important_topics?.length) {
     const topNames = data.important_topics.slice(0, 3)
@@ -530,6 +560,7 @@ async function runSearch() {
       goal_id: goalId,
       weight: state.weight,
       custom_items: state.customItems[state.domain],
+      mode: state.mode,
       blocked_ids: Array.from(state.blockedIds[state.domain]),
       mood: state.mood || null,
     }),
@@ -538,6 +569,77 @@ async function runSearch() {
   state.activePathIds = new Set([...(data.astar?.path || []), ...(data.bfs?.path || []), ...(data.hill_climbing?.sequence || [])]);
   renderSearchResults(data);
   renderGraph();
+}
+
+/* ---------- Your uploaded items: list, add, remove ---------- */
+function renderCustomList() {
+  const listEl = document.getElementById("customList");
+  const countEl = document.getElementById("customCount");
+  if (!listEl) return;
+  const items = state.customItems[state.domain] || [];
+  if (countEl) countEl.textContent = String(items.length);
+
+  listEl.innerHTML = "";
+  if (!items.length) {
+    listEl.innerHTML = '<p class="muted-note">Nothing uploaded here yet — use the forms above.</p>';
+    return;
+  }
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "node-item custom-item-row";
+    const tag = item.artist ? item.artist : item.director ? item.director : item.course || "";
+    row.innerHTML = `<span><strong>${esc(item.title)}</strong> <span class="muted-note">· ${esc(tag)} · via ${esc(item.source || "custom")}</span></span>`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "remove-btn";
+    btn.textContent = "Remove";
+    btn.addEventListener("click", () => {
+      state.customItems[state.domain] = state.customItems[state.domain].filter((x) => x.id !== item.id);
+      state.blockedIds[state.domain].delete(item.id);
+      saveCustomItems();
+      setStatus(`Removed "${item.title}".`);
+      refreshGraph();
+    });
+    row.appendChild(btn);
+    listEl.appendChild(row);
+  });
+}
+
+function refreshCourseList() {
+  const dl = document.getElementById("courseList");
+  if (!dl) return;
+  const courses = new Set();
+  (state.customItems.study || []).forEach((t) => { if (t.course) courses.add(t.course); });
+  state.nodes.forEach((n) => { if (n.course) courses.add(n.course); });
+  dl.innerHTML = [...courses].map((c) => `<option value="${esc(c)}">`).join("");
+}
+
+function addCustomItems(items, label) {
+  const domain = state.domain;
+  const existing = new Set(state.customItems[domain].map((x) => x.id));
+  let added = 0;
+  (items || []).forEach((item) => {
+    if (item && item.id && !existing.has(item.id)) {
+      state.customItems[domain].push(item);
+      existing.add(item.id);
+      added++;
+    }
+  });
+  saveCustomItems();
+  setStatus(added ? `Added ${added} ${label}.` : "Those items are already added.");
+  refreshGraph();
+}
+
+/* Resolve prerequisite titles typed by the user (or IDs) to real node IDs. */
+function resolvePrereqIds(text) {
+  const raw = String(text || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const byId = new Map();
+  const byTitle = new Map();
+  [...state.nodes, ...state.customItems[state.domain]].forEach((n) => {
+    byId.set(String(n.id).toLowerCase(), String(n.id));
+    byTitle.set(String(n.title || "").toLowerCase(), String(n.id));
+  });
+  return [...new Set(raw.map((r) => byTitle.get(r.toLowerCase()) || byId.get(r.toLowerCase()) || r))];
 }
 
 /* ---------- Import / export ---------- */
@@ -551,9 +653,10 @@ async function importSpotify() {
   });
   const data = await res.json();
   if (!data.ok) { setStatus(data.error || "Could not import playlist."); return; }
-  state.customItems.music = state.customItems.music.concat(data.tracks || []);
-  setStatus(`Added ${data.tracks.length} tracks from your playlist.`);
-  refreshGraph();
+  const prevDomain = state.domain;
+  state.domain = "music";
+  addCustomItems(data.tracks || [], "tracks from your playlist");
+  state.domain = prevDomain;
 }
 
 async function importCsv() {
@@ -565,9 +668,7 @@ async function importCsv() {
   });
   const data = await res.json();
   if (!data.ok) { setStatus(data.error || "CSV import failed."); return; }
-  state.customItems[state.domain] = state.customItems[state.domain].concat(data.items || []);
-  setStatus(`Added ${data.items.length} new items.`);
-  refreshGraph();
+  addCustomItems(data.items || [], "new items");
 }
 
 function downloadBlob(blob, filename) {
@@ -646,6 +747,144 @@ function initWorkspace() {
   document.getElementById("importCsvBtn").addEventListener("click", importCsv);
   document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+  /* ----- Upload Centre ----- */
+  loadCustomItems();
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mode === state.mode);
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.mode = btn.dataset.mode;
+      saveCustomItems();
+      setStatus(state.mode === "custom_only" ? "Showing only your uploads." : "Showing built-in + your uploads.");
+      refreshGraph();
+    });
+  });
+
+  // file upload -> backend parser (.csv/.json/.txt/.md)
+  document.getElementById("importFileBtn").addEventListener("click", async () => {
+    const file = document.getElementById("fileInput").files?.[0];
+    if (!file) { setStatus("Choose a file first."); return; }
+    if (file.size > 2_000_000) { setStatus("That file is over 2 MB — split it into smaller uploads."); return; }
+    const text = await file.text();
+    const course = document.getElementById("notesCourse")?.value.trim() || "";
+    const res = await fetch("/api/import/file", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: state.domain, filename: file.name, text, course }),
+    });
+    const data = await res.json();
+    if (!data.ok) { setStatus(data.error || "Could not read that file."); return; }
+    addCustomItems(data.items || [], `items from ${file.name}`);
+  });
+
+  // pasted study notes -> topics
+  document.getElementById("importNotesBtn")?.addEventListener("click", async () => {
+    const text = document.getElementById("notesInput").value;
+    if (!text.trim()) { setStatus("Paste your notes first."); return; }
+    const course = document.getElementById("notesCourse").value.trim();
+    const res = await fetch("/api/import/file", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: "study", filename: "notes.md", text, course }),
+    });
+    const data = await res.json();
+    if (!data.ok) { setStatus(data.error || "Could not turn those notes into topics."); return; }
+    const prevDomain = state.domain;
+    state.domain = "study";
+    addCustomItems(data.items || [], "topics from your notes");
+    if (prevDomain !== "study") {
+      document.querySelector('[data-domain="study"]')?.click();
+    } else {
+      state.domain = prevDomain;
+    }
+  });
+
+  // manual add: song
+  document.getElementById("musicForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("mTitle").value.trim();
+    if (!title) return;
+    const bpm = parseFloat(document.getElementById("mBpm").value);
+    const energy = parseFloat(document.getElementById("mEnergy").value);
+    const link = document.getElementById("mLink").value.trim();
+    const item = {
+      id: uid("my"),
+      title,
+      artist: document.getElementById("mArtist").value.trim() || "Custom Artist",
+      genre: document.getElementById("mGenre").value.trim() || "",
+      bpm: Number.isFinite(bpm) ? bpm : null,
+      energy: Number.isFinite(energy) ? energy : null,
+      key: "Am",
+      source: "manual",
+      links: [
+        ...(link ? [{ label: "Your Link", url: link }] : []),
+        { label: "Spotify Search", url: `https://open.spotify.com/search/${encodeURIComponent(title)}` },
+      ],
+    };
+    e.target.reset();
+    addCustomItems([item], "songs");
+  });
+
+  // manual add: movie
+  document.getElementById("movieForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("vTitle").value.trim();
+    if (!title) return;
+    const split = (id) => document.getElementById(id).value.split(",").map((s) => s.trim()).filter(Boolean);
+    const year = parseInt(document.getElementById("vYear").value, 10);
+    const link = document.getElementById("vLink").value.trim();
+    const item = {
+      id: uid("my"),
+      title,
+      year: Number.isFinite(year) ? year : 2024,
+      director: document.getElementById("vDirector").value.trim() || "Featured Director",
+      genres: split("vGenres").length ? split("vGenres") : ["Drama"],
+      mood: document.getElementById("vMood").value.trim() || "Engaging",
+      actors: split("vActors"),
+      source: "manual",
+      links: [
+        ...(link ? [{ label: "Your Link", url: link }] : []),
+        { label: "IMDb Search", url: `https://www.imdb.com/find/?q=${encodeURIComponent(title).replaceAll("%20", "+")}` },
+        { label: "Letterboxd Search", url: `https://letterboxd.com/search/${encodeURIComponent(title).replaceAll("%20", "+")}/` },
+      ],
+    };
+    e.target.reset();
+    addCustomItems([item], "movies");
+  });
+
+  // manual add: study topic (custom course + prerequisites by title/ID)
+  document.getElementById("studyForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("sTitle").value.trim();
+    if (!title) return;
+    const diff = parseInt(document.getElementById("sDifficulty").value, 10);
+    const hrs = parseFloat(document.getElementById("sHours").value);
+    const item = {
+      id: uid("my"),
+      title,
+      course: document.getElementById("sCourse").value.trim() || "My Course",
+      difficulty: Number.isFinite(diff) ? Math.max(1, Math.min(10, diff)) : 5,
+      hours: Number.isFinite(hrs) ? hrs : 2.0,
+      prerequisites: resolvePrereqIds(document.getElementById("sPrereqs").value),
+      source: "manual",
+    };
+    e.target.reset();
+    addCustomItems([item], "study topics");
+  });
+
+  // clear this domain's uploads
+  document.getElementById("clearCustomBtn")?.addEventListener("click", () => {
+    const n = state.customItems[state.domain].length;
+    if (!n) { setStatus("No uploads to clear in this domain."); return; }
+    state.customItems[state.domain] = [];
+    state.blockedIds[state.domain].clear();
+    saveCustomItems();
+    setStatus(`Cleared ${n} uploaded items.`);
+    refreshGraph();
+  });
 
   refreshGraph();
 }
