@@ -1,0 +1,240 @@
+[
+  {
+    "id": "m1",
+    "title": "The Social Network",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Biography"
+    ],
+    "director": "David Fincher",
+    "actors": [
+      "Jesse Eisenberg",
+      "Andrew Garfield"
+    ],
+    "mood": "Tense & Sharp",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=The+Social+Network"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/The+Social+Network/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=The%20Social%20Network"
+      }
+    ]
+  },
+  {
+    "id": "m2",
+    "title": "The Dark Knight",
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Christopher Nolan",
+    "actors": [
+      "Christian Bale",
+      "Heath Ledger"
+    ],
+    "mood": "Dark & Intense",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=The+Dark+Knight"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/The+Dark+Knight/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=The%20Dark%20Knight"
+      }
+    ]
+  },
+  {
+    "id": "m3",
+    "title": "Baby Driver",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Crime",
+      "Music"
+    ],
+    "director": "Edgar Wright",
+    "actors": [
+      "Ansel Elgort",
+      "Lily James"
+    ],
+    "mood": "High-Energy",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=Baby+Driver"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/Baby+Driver/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=Baby%20Driver"
+      }
+    ]
+  },
+  {
+    "id": "m4",
+    "title": "The Godfather Part II",
+    "year": 1974,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Francis Ford Coppola",
+    "actors": [
+      "Al Pacino",
+      "Robert De Niro"
+    ],
+    "mood": "Operatic & Noir",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=The+Godfather+Part+II"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/The+Godfather+Part+II/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=The%20Godfather%20Part%20II"
+      }
+    ]
+  },
+  {
+    "id": "m5",
+    "title": "A Quiet Place",
+    "year": 2018,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "John Krasinski",
+    "actors": [
+      "Emily Blunt",
+      "John Krasinski"
+    ],
+    "mood": "Suspenseful",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=A+Quiet+Place"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/A+Quiet+Place/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=A%20Quiet%20Place"
+      }
+    ]
+  },
+  {
+    "id": "m6",
+    "title": "The Pianist",
+    "year": 2002,
+    "genres": [
+      "Biography",
+      "Drama",
+      "War"
+    ],
+    "director": "Roman Polanski",
+    "actors": [
+      "Adrien Brody",
+      "Thomas Kretschmann"
+    ],
+    "mood": "Somber & Poignant",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=The+Pianist"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/The+Pianist/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=The%20Pianist"
+      }
+    ]
+  },
+  {
+    "id": "m7",
+    "title": "Inception",
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Christopher Nolan",
+    "actors": [
+      "Leonardo DiCaprio",
+      "Joseph Gordon-Levitt"
+    ],
+    "mood": "Mind-Bending",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=Inception"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/Inception/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=Inception"
+      }
+    ]
+  },
+  {
+    "id": "m8",
+    "title": "Heat",
+    "year": 1995,
+    "genres": [
+      "Action",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Michael Mann",
+    "actors": [
+      "Al Pacino",
+      "Robert De Niro"
+    ],
+    "mood": "Noir & Methodical",
+    "links": [
+      {
+        "label": "IMDb Search",
+        "url": "https://www.imdb.com/find/?q=Heat"
+      },
+      {
+        "label": "Letterboxd Search",
+        "url": "https://letterboxd.com/search/Heat/"
+      },
+      {
+        "label": "JustWatch Search",
+        "url": "https://www.justwatch.com/us/search?q=Heat"
+      }
+    ]
+  }
+]

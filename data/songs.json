@@ -1,0 +1,192 @@
+[
+  {
+    "id": "s1",
+    "title": "Midnight Pulse",
+    "artist": "Synthwave Collective",
+    "genre": "Synthwave",
+    "bpm": 118,
+    "energy": 0.72,
+    "key": "Am",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Midnight%20Pulse%20Synthwave%20Collective"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Midnight+Pulse+Synthwave+Collective"
+      }
+    ]
+  },
+  {
+    "id": "s2",
+    "title": "Neon Horizon",
+    "artist": "Kuro Waves",
+    "genre": "Synthwave",
+    "bpm": 124,
+    "energy": 0.84,
+    "key": "Em",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Neon%20Horizon%20Kuro%20Waves"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Neon+Horizon+Kuro+Waves"
+      }
+    ]
+  },
+  {
+    "id": "s3",
+    "title": "Rain on Glass",
+    "artist": "Lo-Fi Desk",
+    "genre": "Lo-Fi",
+    "bpm": 82,
+    "energy": 0.31,
+    "key": "Fmaj7",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Rain%20on%20Glass%20Lo-Fi%20Desk"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Rain+on+Glass+Lo-Fi+Desk"
+      }
+    ]
+  },
+  {
+    "id": "s4",
+    "title": "Velvet Static",
+    "artist": "Night Owl Tape",
+    "genre": "Lo-Fi",
+    "bpm": 78,
+    "energy": 0.25,
+    "key": "Cmaj7",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Velvet%20Static%20Night%20Owl%20Tape"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Velvet+Static+Night+Owl+Tape"
+      }
+    ]
+  },
+  {
+    "id": "s5",
+    "title": "Voltage Run",
+    "artist": "Apex Drive",
+    "genre": "Electronic",
+    "bpm": 132,
+    "energy": 0.91,
+    "key": "Dm",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Voltage%20Run%20Apex%20Drive"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Voltage+Run+Apex+Drive"
+      }
+    ]
+  },
+  {
+    "id": "s6",
+    "title": "Afterhours Drift",
+    "artist": "Subzero FM",
+    "genre": "Electronic",
+    "bpm": 126,
+    "energy": 0.79,
+    "key": "Gm",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Afterhours%20Drift%20Subzero%20FM"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Afterhours+Drift+Subzero+FM"
+      }
+    ]
+  },
+  {
+    "id": "s7",
+    "title": "Quiet Harbor",
+    "artist": "Sora & Co",
+    "genre": "Ambient",
+    "bpm": 70,
+    "energy": 0.18,
+    "key": "Gmaj7",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Quiet%20Harbor%20Sora%20Co"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Quiet+Harbor+Sora+Co"
+      }
+    ]
+  },
+  {
+    "id": "s8",
+    "title": "Chrome Echoes",
+    "artist": "Vektor Unit",
+    "genre": "Synthwave",
+    "bpm": 120,
+    "energy": 0.75,
+    "key": "Am",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Chrome%20Echoes%20Vektor%20Unit"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Chrome+Echoes+Vektor+Unit"
+      }
+    ]
+  },
+  {
+    "id": "s9",
+    "title": "Late Shift Beats",
+    "artist": "Haripur Sessions",
+    "genre": "Lo-Fi",
+    "bpm": 86,
+    "energy": 0.42,
+    "key": "Dmin7",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Late%20Shift%20Beats%20Haripur%20Sessions"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Late+Shift+Beats+Haripur+Sessions"
+      }
+    ]
+  },
+  {
+    "id": "s10",
+    "title": "Overclocked",
+    "artist": "Binary Pulse",
+    "genre": "Electronic",
+    "bpm": 138,
+    "energy": 0.95,
+    "key": "Em",
+    "links": [
+      {
+        "label": "Spotify Search",
+        "url": "https://open.spotify.com/search/Overclocked%20Binary%20Pulse"
+      },
+      {
+        "label": "YouTube Search",
+        "url": "https://www.youtube.com/results?search_query=Overclocked+Binary+Pulse"
+      }
+    ]
+  }
+]

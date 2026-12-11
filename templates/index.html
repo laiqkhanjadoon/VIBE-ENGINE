@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="crimson_eclipse">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBEENGINE — 3D AI Graph Search Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Full-Viewport Interactive 3D Graph & Particle Field -->
+  <canvas id="bg3dCanvas" aria-hidden="true"></canvas>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Top Telemetry & Theme Bar -->
+  <header class="telemetry-shell">
+    <div class="telemetry-bar tilt-surface">
+      <div class="telemetry-stats">
+        <span>DOMAIN <strong id="hudDomain">MUSIC</strong></span>
+        <span>NODES <strong id="hudNodes">0</strong></span>
+        <span>HEURISTIC w <strong id="hudWeight">1</strong></span>
+        <span>ENGINE <strong>PYTHON AI</strong></span>
+      </div>
+      <div class="theme-control">
+        <label for="themeSelect">THEME</label>
+        <select id="themeSelect" aria-label="Select visual theme">
+          <option value="crimson_eclipse">Crimson Eclipse (Red / Black)</option>
+          <option value="matrix_terminal">Matrix Terminal (Green / Black)</option>
+          <option value="synthwave_84">Synthwave 84</option>
+          <option value="neo_tokyo">Neo Tokyo Cyber</option>
+          <option value="electric_pulse">Electric Pulse AI</option>
+          <option value="carbon_mint">Carbon Mint</option>
+          <option value="ethereal_tech">Ethereal Tech</option>
+          <option value="acid_forest">Acid Forest</option>
+          <option value="quiet_luxury">Quiet Luxury</option>
+          <option value="cyber_rose">Cyber Rose</option>
+          <option value="digital_peach">Digital Peach</option>
+          <option value="neo_mint">Neo-Mint Soft UI</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3D Backlit Hero Stage -->
+  <section class="hero-stage" id="heroStage">
+    <div class="hero-3d-card" id="hero3dCard">
+      <div class="hero-backlight" id="heroBacklight"></div>
+      <p class="eyebrow">COMP-340L · BFS · A* (w=1 vs w=10) · HILL CLIMBING</p>
+      <div class="title-stack">
+        <span class="brand-shadow" aria-hidden="true">VIBEENGINE</span>
+        <h1 class="brand-title">VIBEENGINE</h1>
+      </div>
+      <p class="subtitle">Interactive 3D Python graph search engine across Music playlists, Movie paths &amp; links, and Study course priorities.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" id="enterWorkspaceBtn">LAUNCH 3D WORKSPACE</button>
+        <span class="shortcut-hint">Press <kbd>/</kbd> anywhere to jump to node search</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Glassmorphic HUD Workspace -->
+  <main class="hud-workspace" id="workspace">
+    <nav class="domain-tabs" role="tablist">
+      <button class="tab-btn active" data-domain="music">01 · MUSIC</button>
+      <button class="tab-btn" data-domain="movies">02 · MOVIES</button>
+      <button class="tab-btn" data-domain="study">03 · STUDY</button>
+    </nav>
+
+    <section class="glass-panel tilt-surface controls-grid">
+      <div class="control-block">
+        <label for="moodSelect">Vibe Mood Preset</label>
+        <select id="moodSelect">
+          <option value="">Default Balance</option>
+          <option value="late_night_focus">Late-Night Focus</option>
+          <option value="high_energy_sprint">High-Energy Sprint</option>
+          <option value="weekend_marathon">Weekend Marathon</option>
+        </select>
+      </div>
+
+      <div class="control-block">
+        <label for="startSelect">Start Node</label>
+        <select id="startSelect"></select>
+      </div>
+
+      <div class="control-block">
+        <label for="goalSelect">Target Node</label>
+        <select id="goalSelect"></select>
+      </div>
+
+      <div class="control-block">
+        <label>A* Admissibility Weight</label>
+        <div class="weight-toggle">
+          <button class="w-btn active" data-weight="1">w = 1 (Admissible)</button>
+          <button class="w-btn" data-weight="10">w = 10 (Weighted)</button>
+        </div>
+      </div>
+
+      <div class="control-block actions-row">
+        <button class="btn-primary" id="runSearchBtn">RUN PYTHON SEARCH</button>
+        <button class="btn-ghost" id="exportJsonBtn">JSON</button>
+        <button class="btn-ghost" id="exportCsvBtn">CSV</button>
+      </div>
+    </section>
+
+    <section class="glass-panel tilt-surface domain-inputs">
+      <div id="musicInputBox" class="domain-subbox">
+        <h3>Playlist Import (Public Spotify Link or CSV)</h3>
+        <div class="inline-form">
+          <input type="text" id="spotifyUrlInput" placeholder="Paste public Spotify playlist link (https://open.spotify.com/playlist/...)" />
+          <button class="btn-secondary" id="importSpotifyBtn">LOAD PLAYLIST</button>
+        </div>
+      </div>
+
+      <div id="moviesInputBox" class="domain-subbox hidden">
+        <h3>Movie Graph &amp; Multi-Website Links</h3>
+        <p class="muted-note">Compare thematic paths with BFS &amp; A*, reorder a marathon with Hill Climbing, and open multiple external site links per movie.</p>
+      </div>
+
+      <div id="studyInputBox" class="domain-subbox hidden">
+        <h3>Course Input &amp; Important Topics Ranking</h3>
+        <div class="inline-form">
+          <input type="text" id="courseFilterInput" placeholder="Enter course name (e.g., AI & Algorithms or Cybersecurity)" />
+          <button class="btn-secondary" id="applyCourseBtn">RANK TOPICS</button>
+        </div>
+      </div>
+
+      <div class="csv-box">
+        <label for="csvInput">Optional CSV Import (adds custom nodes in memory)</label>
+        <textarea id="csvInput" rows="2" placeholder="title,artist,genre,bpm,energy&#10;Night Drive,Synthwave,Synthwave,122,0.8"></textarea>
+        <div class="inline-form">
+          <button class="btn-ghost" id="importCsvBtn">IMPORT CSV NODES</button>
+          <span id="statusMsg" class="status-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-grid">
+      <div class="glass-panel tilt-surface">
+        <h3>Python Search Results</h3>
+        <div id="algoResults" class="algo-cards">
+          <p class="muted-note">Click <strong>RUN PYTHON SEARCH</strong> to execute BFS, A*, and Hill Climbing.</p>
+        </div>
+      </div>
+
+      <div class="glass-panel tilt-surface">
+        <h3>Interactive Node Inspector &amp; Avoid Mode</h3>
+        <input type="text" id="nodeFilterInput" placeholder="Search nodes by title, genre, mood, or course..." />
+        <div id="nodeList" class="node-list"></div>
+        <div id="inspectorBox" class="inspector-box">
+          <p class="muted-note">Select any node above to inspect metrics, toggle Skip / Avoid, or open external links.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

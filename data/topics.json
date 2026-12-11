@@ -1,0 +1,81 @@
+[
+  {
+    "id": "t1",
+    "title": "Graph Basics & Representations",
+    "course": "AI & Algorithms (COMP-340L)",
+    "difficulty": 2,
+    "hours": 1.5,
+    "prerequisites": []
+  },
+  {
+    "id": "t2",
+    "title": "Breadth-First & Depth-First Search",
+    "course": "AI & Algorithms (COMP-340L)",
+    "difficulty": 3,
+    "hours": 2.0,
+    "prerequisites": [
+      "t1"
+    ]
+  },
+  {
+    "id": "t3",
+    "title": "Heuristics & Admissibility",
+    "course": "AI & Algorithms (COMP-340L)",
+    "difficulty": 5,
+    "hours": 2.5,
+    "prerequisites": [
+      "t2"
+    ]
+  },
+  {
+    "id": "t4",
+    "title": "A* Search & Weighted Variants",
+    "course": "AI & Algorithms (COMP-340L)",
+    "difficulty": 6,
+    "hours": 3.0,
+    "prerequisites": [
+      "t2",
+      "t3"
+    ]
+  },
+  {
+    "id": "t5",
+    "title": "Local Search & Hill Climbing",
+    "course": "AI & Algorithms (COMP-340L)",
+    "difficulty": 5,
+    "hours": 2.0,
+    "prerequisites": [
+      "t3"
+    ]
+  },
+  {
+    "id": "t6",
+    "title": "Network Reconnaissance & OSINT",
+    "course": "Cybersecurity Fundamentals",
+    "difficulty": 4,
+    "hours": 2.5,
+    "prerequisites": [
+      "t1"
+    ]
+  },
+  {
+    "id": "t7",
+    "title": "Attack Surface & Threat Modeling",
+    "course": "Cybersecurity Fundamentals",
+    "difficulty": 6,
+    "hours": 3.0,
+    "prerequisites": [
+      "t6"
+    ]
+  },
+  {
+    "id": "t8",
+    "title": "Digital Forensics & Disk Analysis",
+    "course": "Cybersecurity Fundamentals",
+    "difficulty": 7,
+    "hours": 3.5,
+    "prerequisites": [
+      "t6"
+    ]
+  }
+]
