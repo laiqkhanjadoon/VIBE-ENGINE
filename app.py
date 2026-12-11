@@ -44,6 +44,11 @@ def index() -> str:
     return render_template("index.html", presets=MOOD_PRESETS)
 
 
+@app.route("/workspace")
+def workspace() -> str:
+    return render_template("workspace.html", presets=MOOD_PRESETS)
+
+
 @app.route("/api/health", methods=["GET"])
 def health() -> Any:
     return jsonify({

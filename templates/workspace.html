@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="porcelain">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIBEENGINE — Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("vibe-theme") || "porcelain";
+        var m = localStorage.getItem("vibe-mode") || "";
+        var theme = m === "dark" && t === "porcelain" ? "noir"
+                  : m === "dark" && t === "sage" ? "cobalt"
+                  : m === "light" && t === "noir" ? "porcelain"
+                  : m === "light" && t === "cobalt" ? "sage" : t;
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="ws-shell">
+
+    <header class="ws-header">
+      <div class="ws-header-left">
+        <span class="mark">VibeEngine</span>
+        <a class="back-link" href="/">← Front page</a>
+      </div>
+      <div class="theme-tools">
+        <select id="themeSelect" aria-label="Select theme">
+          <option value="porcelain">Porcelain</option>
+          <option value="sage">Sage</option>
+          <option value="blush">Blush</option>
+          <option value="sand">Sand</option>
+          <option value="noir">Noir</option>
+          <option value="cobalt">Cobalt</option>
+        </select>
+        <button class="mode-toggle" id="modeToggle" type="button">Dark ◐</button>
+      </div>
+    </header>
+
+    <div class="hud-stats">
+      <span>Domain <strong id="hudDomain">Music</strong></span>
+      <span>Nodes <strong id="hudNodes">0</strong></span>
+      <span>Heuristic w <strong id="hudWeight">1</strong></span>
+      <span>Engine <strong>Python AI</strong></span>
+    </div>
+
+    <nav class="domain-tabs" role="tablist">
+      <button class="tab-btn active" data-domain="music">01 · Music</button>
+      <button class="tab-btn" data-domain="movies">02 · Movies</button>
+      <button class="tab-btn" data-domain="study">03 · Study</button>
+    </nav>
+
+    <!-- Controls -->
+    <section class="panel controls-grid">
+      <div class="control-block">
+        <label for="moodSelect">Vibe mood preset</label>
+        <select id="moodSelect">
+          <option value="">Default balance</option>
+          <option value="late_night_focus">Late-Night Focus</option>
+          <option value="high_energy_sprint">High-Energy Sprint</option>
+          <option value="weekend_marathon">Weekend Marathon</option>
+        </select>
+      </div>
+
+      <div class="control-block">
+        <label for="startSelect">Start node</label>
+        <select id="startSelect"></select>
+      </div>
+
+      <div class="control-block">
+        <label for="goalSelect">Target node</label>
+        <select id="goalSelect"></select>
+      </div>
+
+      <div class="control-block">
+        <label>A* admissibility weight</label>
+        <div class="weight-toggle">
+          <button class="w-btn active" data-weight="1" type="button">w = 1 · Admissible</button>
+          <button class="w-btn" data-weight="10" type="button">w = 10 · Weighted</button>
+        </div>
+      </div>
+
+      <div class="control-block actions-row">
+        <button class="btn-primary" id="runSearchBtn" type="button">Run Python search</button>
+        <button class="btn-ghost" id="exportJsonBtn" type="button">JSON</button>
+        <button class="btn-ghost" id="exportCsvBtn" type="button">CSV</button>
+      </div>
+    </section>
+
+    <!-- Domain inputs -->
+    <section class="panel">
+      <div id="musicInputBox">
+        <h3>Playlist import — public Spotify link</h3>
+        <div class="inline-form">
+          <input type="text" id="spotifyUrlInput" placeholder="https://open.spotify.com/playlist/..." />
+          <button class="btn-secondary" id="importSpotifyBtn" type="button">Load playlist</button>
+        </div>
+      </div>
+
+      <div id="moviesInputBox" class="hidden">
+        <h3>Movie graph &amp; multi-website links</h3>
+        <p class="muted-note">Compare thematic paths with BFS and A*, reorder a marathon with Hill Climbing, and open IMDb, Letterboxd and JustWatch from any node in the inspector.</p>
+      </div>
+
+      <div id="studyInputBox" class="hidden">
+        <h3>Course topics &amp; importance ranking</h3>
+        <div class="inline-form">
+          <input type="text" id="courseFilterInput" placeholder="Enter course name, e.g. AI &amp; Algorithms or Cybersecurity" />
+          <button class="btn-secondary" id="applyCourseBtn" type="button">Rank topics</button>
+        </div>
+      </div>
+
+      <div class="csv-box">
+        <label for="csvInput">Optional CSV import — adds custom nodes in memory</label>
+        <textarea id="csvInput" rows="2" placeholder="title,artist,genre,bpm,energy&#10;Night Drive,Synthwave,Synthwave,122,0.8"></textarea>
+        <div class="inline-form">
+          <button class="btn-ghost" id="importCsvBtn" type="button">Import CSV nodes</button>
+          <span id="statusMsg" class="status-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graph + inspector -->
+    <div class="ws-grid">
+      <section class="panel">
+        <h3>Graph</h3>
+        <div class="graph-wrap">
+          <svg id="graphSvg" viewBox="0 0 900 520" role="img" aria-label="Domain graph"></svg>
+          <div class="graph-legend">
+            <span><span class="legend-line"></span>Link</span>
+            <span><span class="legend-line path"></span>Search path</span>
+            <span>Click a node to inspect it</span>
+          </div>
+        </div>
+
+        <div class="algo-cards" id="algoResults">
+          <p class="muted-note">Choose a start and target node, then run the search to compare BFS, A* and Hill Climbing.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Node inspector &amp; avoid mode</h3>
+        <input type="text" id="nodeFilterInput" placeholder="Search nodes by title, genre, mood or course…  ( / )" />
+        <div id="nodeList" class="node-list"></div>
+        <div id="inspectorBox" class="inspector-box">
+          <p class="muted-note">Select any node to see its details, open external links, or skip it so search avoids it.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
