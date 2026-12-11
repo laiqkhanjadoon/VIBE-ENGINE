@@ -197,6 +197,36 @@ function initFrontTilt() {
   })();
 }
 
+/* Mouse-reactive title: gentle lerp tilt on .title-wrap via CSS vars.
+   Targets only the title (the world tilt in initFrontTilt is untouched).
+   Resets to neutral on mouseleave/idle; disabled for reduced-motion/mobile. */
+function initTitleReactive() {
+  const wrap = document.querySelector(".title-wrap");
+  if (!wrap) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || window.matchMedia("(max-width: 900px)").matches) return;
+
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  let lastMove = 0;
+
+  window.addEventListener("mousemove", (e) => {
+    tx = e.clientX / Math.max(1, window.innerWidth) - 0.5;   // -0.5 .. 0.5
+    ty = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+    lastMove = performance.now();
+  });
+  document.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
+
+  (function tick() {
+    // idle for over 2.5s -> ease back to neutral
+    if (performance.now() - lastMove > 2500) { tx = 0; ty = 0; }
+    cx += (tx - cx) * 0.06;   // lerp = smooth, no jitter
+    cy += (ty - cy) * 0.06;
+    wrap.style.setProperty("--tilt-x", (cx * 2).toFixed(3));  // -1 .. 1
+    wrap.style.setProperty("--tilt-y", (cy * 2).toFixed(3));
+    requestAnimationFrame(tick);
+  })();
+}
+
 /* ============================================================
    WORKSPACE
    ============================================================ */
@@ -893,4 +923,5 @@ function initWorkspace() {
 initThemeControls();
 initFrontScene();
 initFrontTilt();
+initTitleReactive();
 initWorkspace();

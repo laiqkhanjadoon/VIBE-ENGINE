@@ -794,3 +794,67 @@ details.more summary:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+
+/* ============================================================
+   MOTION PATCH — subtle only. Existing palette/layout untouched.
+   1) Mouse-reactive title (driven by app.js: --tilt-x / --tilt-y)
+   2) Gentle staggered float on boards/cards, paused on hover
+   ============================================================ */
+
+/* --- 1. Title: responds to the cursor, stays crisp --- */
+.title-wrap {
+  /* keep the centred positioning from the base rule; tilt rides on
+     top via CSS vars so the base transform is never fought over */
+  transform: translate(-50%, -54%)
+    rotateX(calc(var(--tilt-y, 0) * -1deg))
+    rotateY(calc(var(--tilt-x, 0) * 1deg))
+    translate3d(calc(var(--tilt-x, 0) * 6px), calc(var(--tilt-y, 0) * 4px), 0);
+  transform-style: preserve-3d;
+}
+.giant-title {
+  /* rim light drifts with the cursor instead of a static shadow */
+  text-shadow:
+    calc(var(--tilt-x, 0) * 3px) calc(2px + var(--tilt-y, 0) * 2px) 0 var(--title-shade),
+    2px 2px 0 var(--title-shade),
+    3px 3px 0 var(--title-shade),
+    5px 7px 22px var(--title-shade),
+    calc(var(--tilt-x, 0) * -14px) calc(var(--tilt-y, 0) * -10px) 34px var(--glow);
+}
+
+/* --- 2. Gentle float on boards/cards (staggered, paused on interact) --- */
+@keyframes board-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.panel,
+.algo-card,
+.card-music, .card-study, .card-movies {
+  animation: board-float 7s ease-in-out infinite;
+}
+/* stagger so boards don't bob in lockstep */
+.panel:nth-of-type(odd) { animation-duration: 6s; animation-delay: -2s; }
+.panel:nth-of-type(even) { animation-duration: 7.5s; animation-delay: -4s; }
+.algo-card:nth-child(2) { animation-delay: -1.5s; animation-duration: 6.4s; }
+.algo-card:nth-child(3) { animation-delay: -3.2s; animation-duration: 8s; }
+.card-music { animation-duration: 6.5s; }
+.card-study { animation-duration: 7.2s; animation-delay: -2.4s; }
+.card-movies { animation-duration: 8s; animation-delay: -1.2s; }
+
+/* pause/soothe while the user is interacting — typing & clicking stay easy */
+.panel:hover, .algo-card:hover,
+.panel:focus-within, .algo-card:focus-within,
+.card-music:hover, .card-study:hover, .card-movies:hover {
+  animation-play-state: paused;
+}
+
+/* small/touch screens: no floating, no title tilt (JS also gates this) */
+@media (max-width: 900px) {
+  .panel, .algo-card, .card-music, .card-study, .card-movies { animation: none; }
+}
+/* reduced-motion users: everything still (base rule also covers this) */
+@media (prefers-reduced-motion: reduce) {
+  .panel, .algo-card, .card-music, .card-study, .card-movies { animation: none; }
+  .title-wrap { transform: translate(-50%, -54%); }
+}
