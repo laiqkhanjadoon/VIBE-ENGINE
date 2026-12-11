@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4" />
   <script>
     /* Apply the saved theme before first paint (no flash). Mirrored in app.js. */
     (function () {
@@ -105,13 +105,15 @@
       <div class="float-stack" style="display:contents;">
         <!-- Music card -->
         <div class="float-card card-music-wrap" data-depth="26">
-          <div class="vinyl" aria-hidden="true"></div>
-          <div class="eq-chip" aria-hidden="true">♪ ▂▄▅</div>
-          <h3>♫ Music</h3>
-          <div class="waveform" aria-hidden="true">
-            <span style="height:30%"></span><span style="height:60%"></span><span style="height:95%"></span><span style="height:45%"></span><span style="height:80%"></span><span style="height:35%"></span><span style="height:100%"></span><span style="height:55%"></span><span style="height:75%"></span><span style="height:40%"></span><span style="height:65%"></span>
+          <div class="card-music">
+            <div class="vinyl" aria-hidden="true"></div>
+            <div class="eq-chip" aria-hidden="true">♪ ▂▄▅</div>
+            <h3>♫ Music</h3>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:30%"></span><span style="height:60%"></span><span style="height:95%"></span><span style="height:45%"></span><span style="height:80%"></span><span style="height:35%"></span><span style="height:100%"></span><span style="height:55%"></span><span style="height:75%"></span><span style="height:40%"></span><span style="height:65%"></span>
+            </div>
+            <div class="card-foot">BL // Energy Curve</div>
           </div>
-          <div class="card-foot">BL // Energy Curve</div>
         </div>
 
         <!-- Movies card -->
@@ -144,6 +146,6 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=4"></script>
 </body>
 </html>

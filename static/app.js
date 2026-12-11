@@ -82,13 +82,13 @@ function initFrontScene() {
 
   /* Calm backdrop: few small dots, thin links, very slow. Colour = ink at
      low opacity so the scene whispers instead of shouting colourful blobs. */
-  const COUNT = 26;
+  const COUNT = 40;
   const nodes = Array.from({ length: COUNT }, (_, i) => ({
     x: ((i * 173) % 1000 - 500) / 500,
     y: ((i * 137) % 700 - 350) / 350,
     z: ((i * 89) % 1000) / 1000,
-    vx: (((i % 7) - 3) * 0.00045) || 0.0003,
-    vy: (((i % 5) - 2) * 0.0004) || -0.0003,
+    vx: (((i % 7) - 3) * 0.0011) || 0.0007,
+    vy: (((i % 5) - 2) * 0.0009) || -0.0006,
   }));
 
   let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0;
@@ -99,7 +99,7 @@ function initFrontScene() {
 
   let t = 0;
   function project(p, rotY, rotX) {
-    const autoY = reduced ? 0 : t * 0.00018;
+    const autoY = reduced ? 0 : t * 0.0012;
     const y = rotY + autoY, x = rotX;
     const cosY = Math.cos(y), sinY = Math.sin(y), cosX = Math.cos(x), sinX = Math.sin(x);
     const x1 = p.x * cosY - (p.z - 0.5) * sinY * 0.9;
@@ -132,8 +132,8 @@ function initFrontScene() {
       for (let j = i + 1; j < pts.length; j++) {
         const dx = pts[i].sx - pts[j].sx, dy = pts[i].sy - pts[j].sy;
         const d = Math.hypot(dx, dy);
-        if (d < 190) {
-          ctx.globalAlpha = (1 - d / 190) * 0.16;
+        if (d < 215) {
+          ctx.globalAlpha = (1 - d / 215) * 0.32;
           ctx.strokeStyle = cols.ink;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -145,8 +145,8 @@ function initFrontScene() {
     }
 
     pts.forEach((pt) => {
-      const r = Math.max(1, pt.s * 2.4);
-      ctx.globalAlpha = 0.35;
+      const r = Math.max(1.2, pt.s * 3.4);
+      ctx.globalAlpha = 0.6;
       ctx.fillStyle = cols.ink;
       ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
     });
@@ -413,7 +413,7 @@ function renderGraph() {
       const label = node.title.length > 20 ? node.title.slice(0, 19) + "…" : node.title;
 
       if (onPath) {
-        ctx.globalAlpha = 0.35;
+        ctx.globalAlpha = 0.6;
         ctx.fillStyle = cols.accent;
         ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 2.4, 0, Math.PI * 2); ctx.fill();
       }
