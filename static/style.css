@@ -804,22 +804,22 @@ details.more summary:hover { color: var(--ink); }
 
 /* --- 1. Title: responds to the cursor, stays crisp --- */
 .title-wrap {
-  /* keep the centred positioning from the base rule; tilt rides on
-     top via CSS vars so the base transform is never fought over */
+  /* JS writes fully-computed values (--rx/--ry degrees, --tx/--ty px);
+     no calc() multiplication needed, works in every browser */
   transform: translate(-50%, -54%)
-    rotateX(calc(var(--tilt-y, 0) * -1deg))
-    rotateY(calc(var(--tilt-x, 0) * 1deg))
-    translate3d(calc(var(--tilt-x, 0) * 6px), calc(var(--tilt-y, 0) * 4px), 0);
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0);
   transform-style: preserve-3d;
 }
 .giant-title {
-  /* rim light drifts with the cursor instead of a static shadow */
+  /* rim light follows the cursor (JS writes --sx/--sy px offsets) */
   text-shadow:
-    calc(var(--tilt-x, 0) * 3px) calc(2px + var(--tilt-y, 0) * 2px) 0 var(--title-shade),
+    var(--sx, 1px) var(--sy, 2px) 0 var(--title-shade),
     2px 2px 0 var(--title-shade),
     3px 3px 0 var(--title-shade),
     5px 7px 22px var(--title-shade),
-    calc(var(--tilt-x, 0) * -14px) calc(var(--tilt-y, 0) * -10px) 34px var(--glow);
+    var(--gx, 0px) var(--gy, 0px) 34px var(--glow);
 }
 
 /* --- 2. Gentle float on boards/cards (staggered, paused on interact) --- */

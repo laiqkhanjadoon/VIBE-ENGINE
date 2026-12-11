@@ -219,10 +219,20 @@ function initTitleReactive() {
   (function tick() {
     // idle for over 2.5s -> ease back to neutral
     if (performance.now() - lastMove > 2500) { tx = 0; ty = 0; }
-    cx += (tx - cx) * 0.06;   // lerp = smooth, no jitter
-    cy += (ty - cy) * 0.06;
-    wrap.style.setProperty("--tilt-x", (cx * 2).toFixed(3));  // -1 .. 1
-    wrap.style.setProperty("--tilt-y", (cy * 2).toFixed(3));
+    cx += (tx - cx) * 0.07;   // lerp = smooth, no jitter
+    cy += (ty - cy) * 0.07;
+    // cx/cy are -0.5..0.5 -> visible but gentle: up to ~9deg tilt, ~18px drift
+    const rx = (-cy * 2 * 6).toFixed(2);    // rotateX degrees
+    const ry = (cx * 2 * 9).toFixed(2);     // rotateY degrees
+    wrap.style.setProperty("--rx", rx + "deg");
+    wrap.style.setProperty("--ry", ry + "deg");
+    wrap.style.setProperty("--tx", (cx * 36).toFixed(1) + "px");
+    wrap.style.setProperty("--ty", (cy * 24).toFixed(1) + "px");
+    // rim-light shadow follows the same motion
+    wrap.style.setProperty("--sx", (1 + cx * 6).toFixed(1) + "px");
+    wrap.style.setProperty("--sy", (2 + cy * 4).toFixed(1) + "px");
+    wrap.style.setProperty("--gx", (cx * -28).toFixed(1) + "px");
+    wrap.style.setProperty("--gy", (cy * -20).toFixed(1) + "px");
     requestAnimationFrame(tick);
   })();
 }
