@@ -44,6 +44,40 @@ That's the only backend change. All API routes (`/api/graph`, `/api/search`,
 | Front page | `/` | `templates/index.html` | The clean minimalist hero from your reference. Giant VIBEENGINE, floating Music/Movies/Study cards, graph lines, `[ INITIATE ENGINE ]` button → `/workspace` |
 | Workspace | `/workspace` | `templates/workspace.html` | The actual app: 3 domain tabs, mood presets, start/goal, A* weight w=1/w=10, Spotify + CSV import, node inspector with Skip/Avoid, JSON/CSV export, live SVG graph |
 
+## Update — front page is now LIVE 3D (round 2)
+
+The clean layout is kept, but the front page now has real depth and motion:
+
+- **Animated 3D scene** (`#scene3d` canvas, `initFrontScene()` in `app.js`):
+  a small graph universe of glowing nodes linked by lines, slowly rotating
+  on its own. Colours come from the active theme, so the scene recolours
+  when you switch themes.
+- **Mouse tilt universe** (`#tiltWorld`, `initFrontTilt()`): moving the mouse
+  tilts the whole hero in perspective (`rotateX/rotateY`, `preserve-3d`).
+  The title sits at `translateZ(45px)`, the Music/Movies/Study cards at
+  70–120px, and each layer drifts by its own `data-depth` (title 26,
+  cards 34/48/40) — so layers slide past each other like a real 3D scene.
+- **3D title**: layered `text-shadow` extrusion + a soft coloured glow
+  behind the giant VIBEENGINE (`--title-shade`, `--glow` per theme).
+- **Shiny button**: `[ INITIATE ENGINE ]` is now a glossy gradient pill
+  (accent → accent-2 → accent-3) with an animated shine sweep every ~3s,
+  a coloured glow shadow, and a lift/scale on hover.
+- **Alive details**: spinning vinyl, bouncing equaliser bars, glass cards
+  with backdrop blur + inset highlight, and one orchestrated entrance rise.
+- **Themes now have depth**: every theme has `--bg-grad` (radial gradient
+  backdrop), `--glow`, and `--title-shade`, so Porcelain/Sage/Blush/Sand/
+  Noir/Cobalt feel dimensional instead of flat. Workspace panels, primary
+  buttons, tabs, and node rows picked up matching gradient/shadow depth.
+
+Reduced-motion users get a static scene and no tilt (checked via
+`prefers-reduced-motion`). On mobile (≤900px) the tilt turns off and the
+cards stack vertically.
+
+> **Git note:** these round-2 edits touch `templates/index.html`,
+> `static/style.css`, and `static/app.js` again — you'll see them as new
+> changes in GitHub Desktop. Commit them (e.g. `feat: live 3D front page,
+> shiny button, dimensional themes`) and push.
+
 ## Themes (old 12 neon themes removed)
 
 Six minimal editorial themes, chosen with the **theme dropdown** (top-right of

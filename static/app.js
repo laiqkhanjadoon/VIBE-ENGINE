@@ -55,15 +55,127 @@ function initThemeControls() {
   }
 }
 
-/* ---------- Front page: gentle parallax on the floating cards ---------- */
-function initFrontParallax() {
+/* ---------- Front page: live 3D scene + mouse tilt universe ---------- */
+function themeColors() {
+  const s = getComputedStyle(document.documentElement);
+  const get = (n, f) => (s.getPropertyValue(n).trim() || f);
+  return {
+    accent: get("--accent", "#22c55e"),
+    accent2: get("--accent-2", "#8b5cf6"),
+    accent3: get("--accent-3", "#ec4899"),
+    ink: get("--ink", "#111111"),
+  };
+}
+
+function initFrontScene() {
+  const canvas = document.getElementById("scene3d");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let W = (canvas.width = window.innerWidth);
+  let H = (canvas.height = window.innerHeight);
+  window.addEventListener("resize", () => {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+
+  /* a small "graph universe": nodes drifting in 3D space, linked like the engine graph */
+  const COUNT = 56;
+  const nodes = Array.from({ length: COUNT }, (_, i) => ({
+    x: ((i * 173) % 1000 - 500) / 500,
+    y: ((i * 137) % 700 - 350) / 350,
+    z: ((i * 89) % 1000) / 1000, // 0 near .. 1 far
+    vx: (((i % 7) - 3) * 0.0009) || 0.0006,
+    vy: (((i % 5) - 2) * 0.0008) || -0.0005,
+    warm: i % 3 === 0,
+  }));
+
+  let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0;
+  window.addEventListener("mousemove", (e) => {
+    mouseX = (e.clientX / Math.max(1, W) - 0.5) * 2;
+    mouseY = (e.clientY / Math.max(1, H) - 0.5) * 2;
+  });
+
+  let t = 0;
+  function project(p, rotY, rotX) {
+    // slow auto-rotation + mouse influence
+    const autoY = reduced ? 0 : t * 0.00035;
+    const y = rotY + autoY, x = rotX;
+    const cosY = Math.cos(y), sinY = Math.sin(y), cosX = Math.cos(x), sinX = Math.sin(x);
+    const x1 = p.x * cosY - (p.z - 0.5) * sinY * 0.9;
+    const z1 = (p.z - 0.5) * sinY * 0.9 + p.x * cosY + 1.4;
+    const y2 = p.y * cosX - z1 * sinX * 0.55;
+    const z2 = Math.max(0.25, z1 * cosX + p.y * sinX * 0.55);
+    const s = 1.05 / z2;
+    return { sx: W / 2 + x1 * s * W * 0.42, sy: H / 2 + y2 * s * H * 0.42, s };
+  }
+
+  function frame() {
+    t++;
+    tiltX += (mouseX - tiltX) * 0.045;
+    tiltY += (mouseY - tiltY) * 0.045;
+
+    if (!reduced) {
+      nodes.forEach((p) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x > 1.15 || p.x < -1.15) p.vx *= -1;
+        if (p.y > 1.05 || p.y < -1.05) p.vy *= -1;
+      });
+    }
+
+    const cols = themeColors();
+    const pts = nodes.map((p) => project(p, tiltX * 0.5, -tiltY * 0.32));
+
+    ctx.clearRect(0, 0, W, H);
+
+    // links
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].sx - pts[j].sx, dy = pts[i].sy - pts[j].sy;
+        const d = Math.hypot(dx, dy);
+        if (d < 165) {
+          ctx.globalAlpha = (1 - d / 165) * 0.34;
+          ctx.strokeStyle = nodes[i].warm ? cols.accent : cols.accent2;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].sx, pts[i].sy);
+          ctx.lineTo(pts[j].sx, pts[j].sy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // nodes (soft glow dots)
+    pts.forEach((pt, i) => {
+      const r = Math.max(1.4, pt.s * 4.2);
+      const grad = ctx.createRadialGradient(pt.sx, pt.sy, 0, pt.sx, pt.sy, r * 3.2);
+      const col = nodes[i].warm ? cols.accent : i % 3 === 0 ? cols.accent3 : cols.accent2;
+      grad.addColorStop(0, col);
+      grad.addColorStop(1, "transparent");
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.globalAlpha = 1;
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function initFrontTilt() {
+  const world = document.getElementById("tiltWorld");
   const stage = document.getElementById("heroStage");
-  const cards = document.querySelectorAll(".float-card");
-  if (!stage || !cards.length) return;
+  if (!world || !stage) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || window.matchMedia("(max-width: 900px)").matches) return;
 
+  const layers = world.querySelectorAll("[data-depth]");
   let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
   stage.addEventListener("mousemove", (e) => {
@@ -74,11 +186,17 @@ function initFrontParallax() {
   stage.addEventListener("mouseleave", () => { targetX = 0; targetY = 0; });
 
   (function tick() {
-    curX += (targetX - curX) * 0.06;
-    curY += (targetY - curY) * 0.06;
-    cards.forEach((card) => {
-      const depth = Number(card.dataset.depth || 14);
-      card.style.translate = `${(curX * depth).toFixed(1)}px ${(curY * depth).toFixed(1)}px`;
+    curX += (targetX - curX) * 0.055;
+    curY += (targetY - curY) * 0.055;
+
+    // whole world tilts in 3D (rotateX/rotateY on a preserve-3d parent)
+    world.style.transform =
+      `rotateX(${(-curY * 13).toFixed(2)}deg) rotateY(${(curX * 16).toFixed(2)}deg)`;
+
+    // each layer also drifts by its depth → parallax between title & cards
+    layers.forEach((el) => {
+      const depth = Number(el.dataset.depth || 20);
+      el.style.translate = `${(curX * depth).toFixed(1)}px ${(curY * depth).toFixed(1)}px`;
     });
     requestAnimationFrame(tick);
   })();
@@ -439,5 +557,6 @@ function initWorkspace() {
 
 /* ---------- Boot ---------- */
 initThemeControls();
-initFrontParallax();
+initFrontScene();
+initFrontTilt();
 initWorkspace();

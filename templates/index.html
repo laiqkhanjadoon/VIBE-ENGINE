@@ -24,6 +24,8 @@
   </script>
 </head>
 <body>
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
   <div class="front-shell" id="frontShell">
 
     <!-- Top-left : brand -->
@@ -82,6 +84,7 @@
 
     <!-- Centre stage -->
     <main class="hero-stage" id="heroStage">
+      <div class="tilt-world" id="tiltWorld">
       <svg class="graph-lines" id="graphLines" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
         <path d="M330,210 C400,270 430,300 500,330" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.7"/>
         <path d="M660,200 C600,260 560,300 505,335" fill="none" stroke="var(--accent-3)" stroke-width="1.5" opacity="0.7"/>
@@ -94,11 +97,14 @@
         <circle cx="615" cy="415" r="4" fill="var(--accent)"/>
       </svg>
 
-      <h1 class="giant-title">VIBEENGINE</h1>
+      <div class="title-wrap" data-depth="26">
+        <div class="title-glow" aria-hidden="true"></div>
+        <h1 class="giant-title">VIBEENGINE</h1>
+      </div>
 
       <div class="float-stack" style="display:contents;">
         <!-- Music card -->
-        <article class="float-card card-music" data-depth="14">
+        <article class="float-card card-music" data-depth="34">
           <div class="vinyl" aria-hidden="true"></div>
           <div class="eq-chip" aria-hidden="true">♪ ▂▄▅</div>
           <h3>♫ Music</h3>
@@ -109,7 +115,7 @@
         </article>
 
         <!-- Movies card -->
-        <article class="float-card card-movies" data-depth="22">
+        <article class="float-card card-movies" data-depth="48">
           <h3>▦ Movies</h3>
           <div class="reel" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="film-strip" aria-hidden="true"></div>
@@ -117,7 +123,7 @@
         </article>
 
         <!-- Study card -->
-        <article class="float-card card-study" data-depth="18">
+        <article class="float-card card-study" data-depth="40">
           <h3>▤ Study</h3>
           <div class="mini-cal" aria-hidden="true">
             <i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i>
@@ -130,6 +136,7 @@
           <div class="card-foot">StudyBuddy AI</div>
         </article>
       </div>
+      </div><!-- /tilt-world -->
     </main>
   </div>
 
