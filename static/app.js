@@ -134,7 +134,7 @@ function initFrontScene() {
         const d = Math.hypot(dx, dy);
         if (d < 215) {
           ctx.globalAlpha = (1 - d / 215) * 0.32;
-          ctx.strokeStyle = cols.ink;
+          ctx.strokeStyle = (i % 3 === 0 ? cols.accent : cols.accent2);
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pts[i].sx, pts[i].sy);
@@ -144,10 +144,10 @@ function initFrontScene() {
       }
     }
 
-    pts.forEach((pt) => {
+    pts.forEach((pt, i) => {
       const r = Math.max(1.2, pt.s * 3.4);
       ctx.globalAlpha = 0.6;
-      ctx.fillStyle = cols.ink;
+      ctx.fillStyle = (i % 3 === 0 ? cols.accent : i % 3 === 1 ? cols.accent2 : cols.accent3);
       ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
     });
 

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5" />
   <script>
     /* Apply the saved theme before first paint (no flash). Mirrored in app.js. */
     (function () {
@@ -85,6 +85,7 @@
     <!-- Centre stage -->
     <main class="hero-stage" id="heroStage">
       <div class="tilt-world" id="tiltWorld">
+      <div class="aurora" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
       <svg class="graph-lines" id="graphLines" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
         <path d="M330,210 C400,270 430,300 500,330" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.7"/>
         <path d="M660,200 C600,260 560,300 505,335" fill="none" stroke="var(--accent-3)" stroke-width="1.5" opacity="0.7"/>
@@ -146,6 +147,6 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', filename='app.js') }}?v=4"></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=5"></script>
 </body>
 </html>

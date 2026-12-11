@@ -158,7 +158,7 @@ a { color: inherit; }
 
 .theme-tools select {
   appearance: none;
-  background: var(--glass);
+  background: var(--surface-2);
   backdrop-filter: blur(10px);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -173,7 +173,7 @@ a { color: inherit; }
 }
 
 .mode-toggle {
-  background: var(--glass);
+  background: var(--surface-2);
   backdrop-filter: blur(10px);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -313,6 +313,24 @@ a { color: inherit; }
 }
 .initiate-btn:active { transform: translateY(-1px) scale(0.99); }
 
+/* Dark themes: invert the glossy button to light so it pops on black */
+[data-theme="noir"] .initiate-btn,
+[data-theme="cobalt"] .initiate-btn,
+[data-theme="noir"] .btn-primary,
+[data-theme="cobalt"] .btn-primary,
+[data-theme="noir"] .tab-btn.active,
+[data-theme="cobalt"] .tab-btn.active,
+[data-theme="noir"] .w-btn.active,
+[data-theme="cobalt"] .w-btn.active {
+  background: linear-gradient(180deg, #ffffff 0%, #e8e8e8 55%, #cfcfcf 100%);
+  color: #111111;
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 14px 34px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.18);
+}
+
 /* hero: centred title block, perspective stage */
 .hero-stage {
   position: absolute;
@@ -399,9 +417,26 @@ a { color: inherit; }
 .card-movies-wrap { animation-delay: 2.1s; }
 
 @keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-  50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+  0%, 100% { transform: translateY(0) rotate(calc(var(--rot, 0deg) - 1.2deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--rot, 0deg) + 1.2deg)); }
 }
+
+/* flowing dashed graph lines */
+.graph-lines path {
+  stroke-dasharray: 7 6;
+  animation: dash-flow 2.6s linear infinite;
+}
+@keyframes dash-flow { to { stroke-dashoffset: -52; } }
+
+/* aurora glow orbs behind the title — slow drift, theme-coloured */
+.aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.4; will-change: transform; }
+.orb-a { width: 420px; height: 420px; left: 16%; top: 18%; background: var(--accent); animation: orb-drift-a 14s ease-in-out infinite alternate; }
+.orb-b { width: 380px; height: 380px; right: 14%; top: 30%; background: var(--accent-2); animation: orb-drift-b 17s ease-in-out infinite alternate; }
+.orb-c { width: 300px; height: 300px; left: 42%; bottom: 14%; background: var(--accent-3); animation: orb-drift-a 20s ease-in-out infinite alternate-reverse; }
+[data-theme="noir"] .orb, [data-theme="cobalt"] .orb { opacity: 0.28; }
+@keyframes orb-drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(90px, -50px) scale(1.18); } }
+@keyframes orb-drift-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-80px, 60px) scale(0.92); } }
 
 .float-card h3 {
   font-size: 0.92rem;
@@ -422,7 +457,7 @@ a { color: inherit; }
 }
 
 .card-music-wrap { --rot: -2deg; top: 14%; left: 4%; }
-.card-movies-wrap { --rot: 1.5deg; top: 12%; right: 4%; }
+.card-movies-wrap { --rot: 1.5deg; top: 24%; right: 4%; }
 .card-study-wrap { --rot: 1deg; bottom: 13%; left: 50%; margin-left: -460px; }
 .card-movies {
   background: linear-gradient(160deg, #242424, #111111);
@@ -693,9 +728,24 @@ details.more summary {
 details.more summary:hover { color: var(--ink); }
 
 /* ---------- Responsive ---------- */
+/* Responsive ladder for the front page — cards shrink, then step aside */
+@media (max-width: 1400px) {
+  .float-card { width: 200px; }
+}
+@media (max-width: 1250px) {
+  .meta-pills { display: none; }
+  .card-music-wrap { top: 17%; }
+  .card-movies-wrap { top: 27%; }
+}
 @media (max-width: 1000px) {
-  .card-music-wrap, .card-movies-wrap { display: none; }
-  .card-study-wrap { display: none; }
+  .float-card { width: 176px; }
+  .card-study-wrap { margin-left: -380px; }
+}
+@media (max-height: 700px) {
+  .card-music-wrap { top: 15%; }
+  .card-movies-wrap { top: 22%; }
+  .card-study-wrap { bottom: 10%; }
+  .giant-title { font-size: clamp(2.4rem, 10vw, 9rem); }
 }
 @media (max-width: 900px) {
   .ws-grid { grid-template-columns: 1fr; }
