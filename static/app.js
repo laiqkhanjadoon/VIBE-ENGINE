@@ -80,15 +80,15 @@ function initFrontScene() {
     H = canvas.height = window.innerHeight;
   });
 
-  /* a small "graph universe": nodes drifting in 3D space, linked like the engine graph */
-  const COUNT = 56;
+  /* Calm backdrop: few small dots, thin links, very slow. Colour = ink at
+     low opacity so the scene whispers instead of shouting colourful blobs. */
+  const COUNT = 26;
   const nodes = Array.from({ length: COUNT }, (_, i) => ({
     x: ((i * 173) % 1000 - 500) / 500,
     y: ((i * 137) % 700 - 350) / 350,
-    z: ((i * 89) % 1000) / 1000, // 0 near .. 1 far
-    vx: (((i % 7) - 3) * 0.0009) || 0.0006,
-    vy: (((i % 5) - 2) * 0.0008) || -0.0005,
-    warm: i % 3 === 0,
+    z: ((i * 89) % 1000) / 1000,
+    vx: (((i % 7) - 3) * 0.00045) || 0.0003,
+    vy: (((i % 5) - 2) * 0.0004) || -0.0003,
   }));
 
   let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0;
@@ -99,8 +99,7 @@ function initFrontScene() {
 
   let t = 0;
   function project(p, rotY, rotX) {
-    // slow auto-rotation + mouse influence
-    const autoY = reduced ? 0 : t * 0.00035;
+    const autoY = reduced ? 0 : t * 0.00018;
     const y = rotY + autoY, x = rotX;
     const cosY = Math.cos(y), sinY = Math.sin(y), cosX = Math.cos(x), sinX = Math.sin(x);
     const x1 = p.x * cosY - (p.z - 0.5) * sinY * 0.9;
@@ -129,14 +128,13 @@ function initFrontScene() {
 
     ctx.clearRect(0, 0, W, H);
 
-    // links
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const dx = pts[i].sx - pts[j].sx, dy = pts[i].sy - pts[j].sy;
         const d = Math.hypot(dx, dy);
-        if (d < 165) {
-          ctx.globalAlpha = (1 - d / 165) * 0.34;
-          ctx.strokeStyle = nodes[i].warm ? cols.accent : cols.accent2;
+        if (d < 190) {
+          ctx.globalAlpha = (1 - d / 190) * 0.16;
+          ctx.strokeStyle = cols.ink;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pts[i].sx, pts[i].sy);
@@ -146,18 +144,10 @@ function initFrontScene() {
       }
     }
 
-    // nodes (soft glow dots)
-    pts.forEach((pt, i) => {
-      const r = Math.max(1.4, pt.s * 4.2);
-      const grad = ctx.createRadialGradient(pt.sx, pt.sy, 0, pt.sx, pt.sy, r * 3.2);
-      const col = nodes[i].warm ? cols.accent : i % 3 === 0 ? cols.accent3 : cols.accent2;
-      grad.addColorStop(0, col);
-      grad.addColorStop(1, "transparent");
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col;
+    pts.forEach((pt) => {
+      const r = Math.max(1, pt.s * 2.4);
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = cols.ink;
       ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
     });
 
@@ -176,24 +166,29 @@ function initFrontTilt() {
   if (reduced || window.matchMedia("(max-width: 900px)").matches) return;
 
   const layers = world.querySelectorAll("[data-depth]");
+  const btn = document.querySelector(".initiate-btn");
   let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
-  stage.addEventListener("mousemove", (e) => {
-    const r = stage.getBoundingClientRect();
-    targetX = (e.clientX - r.left) / r.width - 0.5;
-    targetY = (e.clientY - r.top) / r.height - 0.5;
+  // listen on the whole window so layers react everywhere, not just inside the stage
+  window.addEventListener("mousemove", (e) => {
+    targetX = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+    targetY = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty("--mx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+      btn.style.setProperty("--my", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    }
   });
-  stage.addEventListener("mouseleave", () => { targetX = 0; targetY = 0; });
 
   (function tick() {
-    curX += (targetX - curX) * 0.055;
-    curY += (targetY - curY) * 0.055;
+    curX += (targetX - curX) * 0.06;
+    curY += (targetY - curY) * 0.06;
 
-    // whole world tilts in 3D (rotateX/rotateY on a preserve-3d parent)
+    // gentle world tilt (small angles so nothing flies off-screen)
     world.style.transform =
-      `rotateX(${(-curY * 13).toFixed(2)}deg) rotateY(${(curX * 16).toFixed(2)}deg)`;
+      `rotateX(${(-curY * 7).toFixed(2)}deg) rotateY(${(curX * 9).toFixed(2)}deg)`;
 
-    // each layer also drifts by its depth → parallax between title & cards
+    // each layer drifts toward the mouse by its depth (title least, cards most)
     layers.forEach((el) => {
       const depth = Number(el.dataset.depth || 20);
       el.style.translate = `${(curX * depth).toFixed(1)}px ${(curY * depth).toFixed(1)}px`;
@@ -321,7 +316,7 @@ function renderInspector(n) {
     <p class="muted-note" style="margin-top:0.35rem;">${detail}</p>
     ${linksHtml}
     <div style="margin-top:0.75rem;">
-      <button class="btn-ghost" id="toggleBlockBtn" type="button">${isBlocked ? "Unblock node" : "Skip / avoid node"}</button>
+      <button class="btn-ghost" id="toggleBlockBtn" type="button">${isBlocked ? "Include this item again" : "Skip this item (search will avoid it)"}</button>
     </div>
   `;
 
@@ -332,72 +327,156 @@ function renderInspector(n) {
   });
 }
 
-/* ---------- SVG graph picture (nodes on a circle, edges as lines) ---------- */
-function layoutPositions(nodes, w = 900, h = 520) {
-  const cx = w / 2, cy = h / 2;
-  const rx = w / 2 - 130, ry = h / 2 - 85;
+/* ---------- LIVE 3D graph (canvas): real nodes/edges, auto-spin,
+   drag to rotate, click a dot to inspect. Path nodes glow. ---------- */
+const graph3d = { rotY: 0.4, rotX: 0.35, dragging: false, lastX: 0, lastY: 0, moved: false, pos3: {}, screen: {}, raf: null };
+
+function build3DLayout() {
+  // place nodes on a sphere-ish shell so rotation reads as true 3D
   const pos = {};
-  nodes.forEach((n, i) => {
-    if (nodes.length === 1) {
-      pos[n.id] = { x: cx, y: cy };
-    } else {
-      const a = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
-      pos[n.id] = { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) };
-    }
+  const n = state.nodes.length;
+  state.nodes.forEach((node, i) => {
+    if (n <= 1) { pos[node.id] = { x: 0, y: 0, z: 0 }; return; }
+    const phi = Math.acos(1 - 2 * (i + 0.5) / n);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    const r = 1;
+    pos[node.id] = {
+      x: r * Math.sin(phi) * Math.cos(theta),
+      y: r * Math.cos(phi) * 0.8,
+      z: r * Math.sin(phi) * Math.sin(theta),
+    };
   });
-  return pos;
+  graph3d.pos3 = pos;
+}
+
+function project3D(p, W, H) {
+  const cy = Math.cos(graph3d.rotY), sy = Math.sin(graph3d.rotY);
+  const cx = Math.cos(graph3d.rotX), sx = Math.sin(graph3d.rotX);
+  const x1 = p.x * cy - p.z * sy;
+  const z1 = p.x * sy + p.z * cy;
+  const y2 = p.y * cx - z1 * sx;
+  const z2 = p.y * sx + z1 * cx;
+  const scale = Math.min(W, H) * 0.62;
+  const persp = 1 / (2.6 + z2 * 0.55);
+  return { sx: W / 2 + x1 * scale * persp * 2.2, sy: H / 2 + y2 * scale * persp * 2.2, z: z2, persp };
 }
 
 function renderGraph() {
-  const svg = document.getElementById("graphSvg");
-  if (!svg) return;
-  const pos = layoutPositions(state.nodes);
-  const pathSet = state.activePathIds;
+  const canvas = document.getElementById("graph3d");
+  if (!canvas) return;
+  build3DLayout();
 
-  const edgePathIds = new Set();
-  if (pathSet.size) {
-    for (const e of state.edges) {
-      if (pathSet.has(e.source) && pathSet.has(e.target)) edgePathIds.add(`${e.source}|${e.target}`);
-    }
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fitCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.max(300, Math.round(rect.width * dpr));
+    canvas.height = Math.max(220, Math.round(rect.height * dpr));
   }
+  fitCanvas();
+  window.addEventListener("resize", fitCanvas);
 
-  const edgesSvg = state.edges.map((e) => {
-    const a = pos[e.source], b = pos[e.target];
-    if (!a || !b) return "";
-    const onPath = edgePathIds.has(`${e.source}|${e.target}`) || edgePathIds.has(`${e.target}|${e.source}`);
-    const title = `${esc(e.reason || "link")} · cost ${e.cost}`;
-    return `<line class="graph-edge ${onPath ? "path" : ""}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"><title>${title}</title></line>`;
-  }).join("");
+  if (graph3d.raf) cancelAnimationFrame(graph3d.raf);
 
-  const nodesSvg = state.nodes.map((n) => {
-    const p = pos[n.id];
-    const onPath = pathSet.has(n.id);
-    const label = n.title.length > 22 ? n.title.slice(0, 21) + "…" : n.title;
-    const anchor = p.x < 450 ? "end" : "start";
-    const lx = p.x < 450 ? p.x - 14 : p.x + 14;
-    return `<g class="graph-node ${onPath ? "on-path" : ""}" data-node-id="${esc(n.id)}">
-      <circle cx="${p.x}" cy="${p.y}" r="9"></circle>
-      <text x="${lx}" y="${p.y + 4}" text-anchor="${anchor}">${esc(label)}</text>
-    </g>`;
-  }).join("");
+  function frame() {
+    const W = canvas.width, H = canvas.height;
+    if (!graph3d.dragging && !reduced) graph3d.rotY += 0.0035;
 
-  svg.innerHTML = edgesSvg + nodesSvg;
+    const cols = themeColors();
+    const screen = {};
+    state.nodes.forEach((node) => { screen[node.id] = project3D(graph3d.pos3[node.id], W, H); });
+    graph3d.screen = screen;
 
-  svg.querySelectorAll(".graph-node").forEach((g) => {
-    g.addEventListener("click", () => {
-      const node = state.nodeMap[g.dataset.nodeId];
-      if (node) {
-        state.selectedNodeId = node.id;
-        renderInspector(node);
-      }
+    ctx.clearRect(0, 0, W, H);
+
+    // edges (far edges fainter)
+    state.edges.forEach((e) => {
+      const a = screen[e.source], b = screen[e.target];
+      if (!a || !b) return;
+      const onPath = state.activePathIds.has(e.source) && state.activePathIds.has(e.target);
+      const depthFade = 0.25 + 0.55 * (1 - ((a.z + b.z) / 2 + 1) / 2);
+      ctx.globalAlpha = onPath ? 1 : Math.max(0.12, depthFade * 0.55);
+      ctx.strokeStyle = onPath ? cols.accent : cols.ink;
+      ctx.lineWidth = (onPath ? 3 : 1.2) * (window.devicePixelRatio > 1 ? 1 : 1);
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
     });
-  });
+
+    // nodes sorted far → near so near dots draw on top
+    const ordered = [...state.nodes].sort((n1, n2) => screen[n1.id].z - screen[n2.id].z);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    ordered.forEach((node) => {
+      const p = screen[node.id];
+      const onPath = state.activePathIds.has(node.id);
+      const r = (onPath ? 9 : 6.5) * dpr * (0.7 + p.persp);
+      const label = node.title.length > 20 ? node.title.slice(0, 19) + "…" : node.title;
+
+      if (onPath) {
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = cols.accent;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = onPath ? cols.accent : cols.ink;
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(p.sx - r * 0.3, p.sy - r * 0.3, r * 0.35, 0, Math.PI * 2); ctx.fill();
+
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = cols.ink;
+      ctx.font = `${11 * dpr}px Inter, sans-serif`;
+      ctx.textAlign = p.sx < W / 2 ? "left" : "right";
+      ctx.fillText(label, p.sx + (p.sx < W / 2 ? r + 5 * dpr : -r - 5 * dpr), p.sy + 4 * dpr);
+    });
+
+    ctx.globalAlpha = 1;
+    graph3d.raf = requestAnimationFrame(frame);
+  }
+  frame();
+
+  // drag to rotate + click (not drag) to inspect
+  canvas.onpointerdown = (e) => {
+    graph3d.dragging = true; graph3d.moved = false;
+    graph3d.lastX = e.clientX; graph3d.lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = (e) => {
+    if (!graph3d.dragging) return;
+    const dx = e.clientX - graph3d.lastX, dy = e.clientY - graph3d.lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) graph3d.moved = true;
+    graph3d.rotY += dx * 0.008;
+    graph3d.rotX = Math.max(-1.2, Math.min(1.2, graph3d.rotX + dy * 0.006));
+    graph3d.lastX = e.clientX; graph3d.lastY = e.clientY;
+  };
+  canvas.onpointerup = (e) => {
+    const wasDrag = graph3d.moved;
+    graph3d.dragging = false;
+    if (wasDrag) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+    let best = null, bestD = 26 * Math.min(2, window.devicePixelRatio || 1);
+    Object.entries(graph3d.screen).forEach(([id, p]) => {
+      const d = Math.hypot(p.sx - mx, p.sy - my);
+      if (d < bestD) { bestD = d; best = id; }
+    });
+    if (best && state.nodeMap[best]) {
+      state.selectedNodeId = best;
+      renderInspector(state.nodeMap[best]);
+    }
+  };
 }
 
 /* ---------- Search ---------- */
 function formatPath(ids, nodeMap) {
   if (!ids || !ids.length) return "No path found";
   return ids.map((id) => nodeMap[id]?.title || id).join(" → ");
+}
+
+function stepsText(path, nmap) {
+  if (!path || !path.length) return "";
+  return path.map((id) => nmap[id]?.title || id).join(" → ");
 }
 
 function renderSearchResults(data) {
@@ -407,18 +486,32 @@ function renderSearchResults(data) {
   const hc = data.hill_climbing || {};
   const nmap = data.nodes || state.nodeMap;
 
+  const startName = (nmap[bfs.path?.[0]]?.title) || "Start";
+  const goalName = (nmap[bfs.path?.[bfs.path.length - 1]]?.title) || "Goal";
+
+  const bestIsAstar = astar.found && (!bfs.found || astar.total_cost <= bfs.total_cost);
+  const bestIsBfs = bfs.found && (!astar.found || bfs.total_cost < astar.total_cost);
+
   container.innerHTML = `
-    <div class="algo-card">
-      <strong>BFS</strong> — Nodes expanded: ${bfs.expanded ?? 0} · Cost: ${bfs.total_cost ?? 0}
-      <p class="path-str">${esc(formatPath(bfs.path, nmap))}</p>
+    <div class="algo-card ${bestIsBfs ? "best" : ""}" style="margin-top:0;">
+      <strong>BFS — checks every step in order</strong>
+      <p class="path-str">${bfs.found
+        ? `${esc(stepsText(bfs.path, nmap))}<br/>${bfs.path.length - 1} hop${bfs.path.length - 1 === 1 ? "" : "s"} · checked ${bfs.expanded} items · effort ${bfs.total_cost}`
+        : "No route found from " + esc(startName) + " to " + esc(goalName) + "."}</p>
+      ${bestIsBfs ? '<p class="verdict">✓ Lowest effort route</p>' : ""}
+    </div>
+    <div class="algo-card ${bestIsAstar ? "best" : ""}">
+      <strong>A* (smart shortcut, w = ${astar.weight ?? state.weight})</strong>
+      <p class="path-str">${astar.found
+        ? `${esc(stepsText(astar.path, nmap))}<br/>${astar.path.length - 1} hop${astar.path.length - 1 === 1 ? "" : "s"} · checked ${astar.expanded} items · effort ${astar.total_cost}`
+        : "No route found from " + esc(startName) + " to " + esc(goalName) + "."}</p>
+      ${bestIsAstar ? '<p class="verdict">✓ Lowest effort route</p>' : ""}
     </div>
     <div class="algo-card">
-      <strong>A* (w = ${astar.weight ?? state.weight})</strong> — Nodes expanded: ${astar.expanded ?? 0} · Cost: ${astar.total_cost ?? 0}
-      <p class="path-str">${esc(formatPath(astar.path, nmap))}</p>
-    </div>
-    <div class="algo-card">
-      <strong>Hill Climbing</strong> — Score: ${hc.score ?? 0} · Steps: ${hc.steps ?? 0}
-      <p class="path-str">${esc(formatPath(hc.sequence, nmap))}</p>
+      <strong>Hill Climbing — best order to enjoy them</strong>
+      <p class="path-str">${hc.sequence?.length
+        ? esc(stepsText(hc.sequence, nmap)) + `<br/>Flow score ${hc.score} · polished in ${hc.steps} swaps`
+        : "Nothing to order yet."}</p>
     </div>
   `;
 }
@@ -426,7 +519,7 @@ function renderSearchResults(data) {
 async function runSearch() {
   const startId = document.getElementById("startSelect").value;
   const goalId = document.getElementById("goalSelect").value;
-  if (!startId || !goalId) { setStatus("Add at least one node first."); return; }
+  if (!startId || !goalId) { setStatus("Pick a start and a target first."); return; }
 
   const res = await fetch("/api/search", {
     method: "POST",
@@ -459,7 +552,7 @@ async function importSpotify() {
   const data = await res.json();
   if (!data.ok) { setStatus(data.error || "Could not import playlist."); return; }
   state.customItems.music = state.customItems.music.concat(data.tracks || []);
-  setStatus(`Imported ${data.tracks.length} tracks from playlist.`);
+  setStatus(`Added ${data.tracks.length} tracks from your playlist.`);
   refreshGraph();
 }
 
@@ -473,7 +566,7 @@ async function importCsv() {
   const data = await res.json();
   if (!data.ok) { setStatus(data.error || "CSV import failed."); return; }
   state.customItems[state.domain] = state.customItems[state.domain].concat(data.items || []);
-  setStatus(`Added ${data.items.length} custom nodes.`);
+  setStatus(`Added ${data.items.length} new items.`);
   refreshGraph();
 }
 
@@ -512,6 +605,8 @@ function initWorkspace() {
       state.domain = btn.dataset.domain;
       document.getElementById("hudDomain").textContent =
         state.domain.charAt(0).toUpperCase() + state.domain.slice(1);
+      const gl = document.getElementById("graphLabel");
+      if (gl) gl.textContent = state.domain.charAt(0).toUpperCase() + state.domain.slice(1);
       document.getElementById("musicInputBox").classList.toggle("hidden", state.domain !== "music");
       document.getElementById("moviesInputBox").classList.toggle("hidden", state.domain !== "movies");
       document.getElementById("studyInputBox").classList.toggle("hidden", state.domain !== "study");

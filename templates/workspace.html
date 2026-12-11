@@ -28,7 +28,7 @@
     <header class="ws-header">
       <div class="ws-header-left">
         <span class="mark">VibeEngine</span>
-        <a class="back-link" href="/">← Front page</a>
+        <a class="back-link" href="/">← Back to front page</a>
       </div>
       <div class="theme-tools">
         <select id="themeSelect" aria-label="Select theme">
@@ -44,115 +44,151 @@
     </header>
 
     <div class="hud-stats">
-      <span>Domain <strong id="hudDomain">Music</strong></span>
-      <span>Nodes <strong id="hudNodes">0</strong></span>
-      <span>Heuristic w <strong id="hudWeight">1</strong></span>
-      <span>Engine <strong>Python AI</strong></span>
+      <span>Showing <strong id="hudDomain">Music</strong></span>
+      <span><strong id="hudNodes">0</strong> items</span>
+      <span>Depth-first check <strong>w = <span id="hudWeight">1</strong></strong></span>
     </div>
 
-    <nav class="domain-tabs" role="tablist">
-      <button class="tab-btn active" data-domain="music">01 · Music</button>
-      <button class="tab-btn" data-domain="movies">02 · Movies</button>
-      <button class="tab-btn" data-domain="study">03 · Study</button>
-    </nav>
-
-    <!-- Controls -->
-    <section class="panel controls-grid">
-      <div class="control-block">
-        <label for="moodSelect">Vibe mood preset</label>
-        <select id="moodSelect">
-          <option value="">Default balance</option>
-          <option value="late_night_focus">Late-Night Focus</option>
-          <option value="high_energy_sprint">High-Energy Sprint</option>
-          <option value="weekend_marathon">Weekend Marathon</option>
-        </select>
+    <!-- STEP 1 · pick what you're exploring -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <div>
+          <h2>What are you exploring?</h2>
+          <p>Pick Music, Movies, or Study. Everything below updates to match.</p>
+        </div>
       </div>
+      <nav class="domain-tabs" role="tablist">
+        <button class="tab-btn active" data-domain="music" type="button">♫ Music</button>
+        <button class="tab-btn" data-domain="movies" type="button">▦ Movies</button>
+        <button class="tab-btn" data-domain="study" type="button">▤ Study</button>
+      </nav>
+    </section>
 
-      <div class="control-block">
-        <label for="startSelect">Start node</label>
-        <select id="startSelect"></select>
-      </div>
-
-      <div class="control-block">
-        <label for="goalSelect">Target node</label>
-        <select id="goalSelect"></select>
-      </div>
-
-      <div class="control-block">
-        <label>A* admissibility weight</label>
-        <div class="weight-toggle">
-          <button class="w-btn active" data-weight="1" type="button">w = 1 · Admissible</button>
-          <button class="w-btn" data-weight="10" type="button">w = 10 · Weighted</button>
+    <!-- STEP 2 · pick start + goal, optional vibe -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <div>
+          <h2>Where from, where to?</h2>
+          <p>Choose a starting item and the one you want to reach. The engine finds the path.</p>
         </div>
       </div>
 
-      <div class="control-block actions-row">
-        <button class="btn-primary" id="runSearchBtn" type="button">Run Python search</button>
-        <button class="btn-ghost" id="exportJsonBtn" type="button">JSON</button>
-        <button class="btn-ghost" id="exportCsvBtn" type="button">CSV</button>
+      <section class="panel controls-grid">
+        <div class="control-block">
+          <label for="startSelect">Start from</label>
+          <select id="startSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <label for="goalSelect">I want to reach</label>
+          <select id="goalSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <label for="moodSelect">Mood (optional)</label>
+          <select id="moodSelect">
+            <option value="">Any mood</option>
+            <option value="late_night_focus">Late-Night Focus</option>
+            <option value="high_energy_sprint">High-Energy Sprint</option>
+            <option value="weekend_marathon">Weekend Marathon</option>
+          </select>
+          <span class="hint">Nudges results toward a vibe.</span>
+        </div>
+
+        <div class="control-block">
+          <label>Search style</label>
+          <div class="weight-toggle">
+            <button class="w-btn active" data-weight="1" type="button">Careful (w = 1)</button>
+            <button class="w-btn" data-weight="10" type="button">Fast guess (w = 10)</button>
+          </div>
+          <span class="hint">w = 1 is guaranteed best path. w = 10 is quicker but may be imperfect.</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- STEP 3 · run + live graph + results -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <div>
+          <h2>Run it and watch the graph</h2>
+          <p>The graph spins live in 3D — drag to rotate it. Click any dot to inspect that item.</p>
+        </div>
+      </div>
+
+      <div class="actions-row" style="margin-bottom:1.2rem;">
+        <button class="btn-primary big" id="runSearchBtn" type="button">Find the path →</button>
+        <button class="btn-ghost" id="exportJsonBtn" type="button">Download JSON</button>
+        <button class="btn-ghost" id="exportCsvBtn" type="button">Download CSV</button>
+        <span id="statusMsg" class="status-msg"></span>
+      </div>
+
+      <div class="ws-grid">
+        <section class="panel">
+          <h3>Live 3D graph — <span id="graphLabel">Music</span></h3>
+          <div class="graph-wrap">
+            <canvas id="graph3d" width="900" height="420"></canvas>
+            <div class="graph-legend">
+              <span><span class="legend-line"></span>Linked items</span>
+              <span><span class="legend-line path"></span>Found path</span>
+              <span><span class="legend-dot"></span>On the path</span>
+              <span>Drag to spin · Click a dot for details</span>
+            </div>
+          </div>
+
+          <div class="algo-cards" id="algoResults">
+            <p class="muted-note">Press <strong>Find the path</strong> above. You'll see three answers side by side: BFS (step-by-step), A* (smart shortcut), and Hill Climbing (best order to play/watch/study).</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>All items — tap one for details</h3>
+          <input type="text" id="nodeFilterInput" placeholder="Search items…  (press / )" />
+          <div id="nodeList" class="node-list"></div>
+          <div id="inspectorBox" class="inspector-box">
+            <p class="muted-note">Tap any item to see its details and links. Use <strong>Skip this item</strong> if you don't want the search to go through it.</p>
+          </div>
+        </section>
       </div>
     </section>
 
-    <!-- Domain inputs -->
-    <section class="panel">
-      <div id="musicInputBox">
-        <h3>Playlist import — public Spotify link</h3>
-        <div class="inline-form">
-          <input type="text" id="spotifyUrlInput" placeholder="https://open.spotify.com/playlist/..." />
-          <button class="btn-secondary" id="importSpotifyBtn" type="button">Load playlist</button>
-        </div>
-      </div>
-
-      <div id="moviesInputBox" class="hidden">
-        <h3>Movie graph &amp; multi-website links</h3>
-        <p class="muted-note">Compare thematic paths with BFS and A*, reorder a marathon with Hill Climbing, and open IMDb, Letterboxd and JustWatch from any node in the inspector.</p>
-      </div>
-
-      <div id="studyInputBox" class="hidden">
-        <h3>Course topics &amp; importance ranking</h3>
-        <div class="inline-form">
-          <input type="text" id="courseFilterInput" placeholder="Enter course name, e.g. AI &amp; Algorithms or Cybersecurity" />
-          <button class="btn-secondary" id="applyCourseBtn" type="button">Rank topics</button>
-        </div>
-      </div>
-
-      <div class="csv-box">
-        <label for="csvInput">Optional CSV import — adds custom nodes in memory</label>
-        <textarea id="csvInput" rows="2" placeholder="title,artist,genre,bpm,energy&#10;Night Drive,Synthwave,Synthwave,122,0.8"></textarea>
-        <div class="inline-form">
-          <button class="btn-ghost" id="importCsvBtn" type="button">Import CSV nodes</button>
-          <span id="statusMsg" class="status-msg"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Graph + inspector -->
-    <div class="ws-grid">
-      <section class="panel">
-        <h3>Graph</h3>
-        <div class="graph-wrap">
-          <svg id="graphSvg" viewBox="0 0 900 520" role="img" aria-label="Domain graph"></svg>
-          <div class="graph-legend">
-            <span><span class="legend-line"></span>Link</span>
-            <span><span class="legend-line path"></span>Search path</span>
-            <span>Click a node to inspect it</span>
+    <!-- Optional extras, tucked away -->
+    <details class="more">
+      <summary>Optional: add your own items (Spotify playlist or CSV)</summary>
+      <section class="panel" style="margin-top:0.8rem;">
+        <div id="musicInputBox">
+          <h3>Add a Spotify playlist</h3>
+          <p class="muted-note">Paste a public playlist link and its tracks join the Music graph.</p>
+          <div class="inline-form">
+            <input type="text" id="spotifyUrlInput" placeholder="https://open.spotify.com/playlist/..." />
+            <button class="btn-secondary" id="importSpotifyBtn" type="button">Add playlist</button>
           </div>
         </div>
 
-        <div class="algo-cards" id="algoResults">
-          <p class="muted-note">Choose a start and target node, then run the search to compare BFS, A* and Hill Climbing.</p>
+        <div id="moviesInputBox" class="hidden">
+          <h3>Movies</h3>
+          <p class="muted-note">Movies link to IMDb, Letterboxd and JustWatch from the item details above. Use the CSV box below to add your own titles.</p>
         </div>
-      </section>
 
-      <section class="panel">
-        <h3>Node inspector &amp; avoid mode</h3>
-        <input type="text" id="nodeFilterInput" placeholder="Search nodes by title, genre, mood or course…  ( / )" />
-        <div id="nodeList" class="node-list"></div>
-        <div id="inspectorBox" class="inspector-box">
-          <p class="muted-note">Select any node to see its details, open external links, or skip it so search avoids it.</p>
+        <div id="studyInputBox" class="hidden">
+          <h3>Focus on one course</h3>
+          <div class="inline-form">
+            <input type="text" id="courseFilterInput" placeholder="e.g. AI &amp; Algorithms or Cybersecurity" />
+            <button class="btn-secondary" id="applyCourseBtn" type="button">Show only this course</button>
+          </div>
+        </div>
+
+        <div class="csv-box">
+          <label for="csvInput">Add items from CSV (one row per item)</label>
+          <textarea id="csvInput" rows="2" placeholder="title,artist,genre,bpm,energy&#10;Night Drive,My Band,Synthwave,122,0.8"></textarea>
+          <div class="inline-form">
+            <button class="btn-ghost" id="importCsvBtn" type="button">Add CSV items</button>
+          </div>
         </div>
       </section>
-    </div>
+    </details>
   </div>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>

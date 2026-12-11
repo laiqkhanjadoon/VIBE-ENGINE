@@ -78,6 +78,40 @@ cards stack vertically.
 > changes in GitHub Desktop. Commit them (e.g. `feat: live 3D front page,
 > shiny button, dimensional themes`) and push.
 
+## Update 3 — overlap fixed, mouse-reactive front, simple + live workspace
+
+Round 2's front page broke on screen (title pushed to the bottom, corners
+mid-screen, cards stacked on each other). Round 3 fixes the cause:
+
+- **Front page is now a locked stage**: `position: fixed; height: 100dvh;
+  overflow: hidden` — no scrolling, no overflow. The title is absolutely
+  centred (`top: 50%`), corners are pinned to the viewport corners, and the
+  three cards sit in safe zones (Music top-left, Movies top-right, Study
+  below the title) using wrapper divs (`card-*-wrap`) so the CSS `floaty`
+  animation and the JS mouse `translate` never fight over `transform`.
+  Cards hide under 1000px wide so nothing can collide on small screens.
+- **Button is black glossy now** (the rainbow gradient is gone): dark
+  gradient + shine sweep + a cursor light (`--mx/--my` radial highlight that
+  follows your mouse over the button). The workspace primary button and
+  active tabs/w= buttons use the same black style.
+- **Everything on the front page reacts to the mouse**: one smoothed pointer
+  drives the world tilt, the title drift, each card's drift (by `data-depth`),
+  the button light, and the background scene. The backdrop scene was calmed
+  down (26 faint ink dots, thin links, very slow drift — no more big
+  colourful blobs).
+- **Workspace is now 3 simple steps**: 1) What are you exploring?
+  2) Where from, where to? 3) Run it and watch the graph. Labels are plain
+  English ("Careful (w = 1)", "Skip this item"), results explain themselves
+  ("BFS — checks every step in order", "✓ Lowest effort route"), and the
+  Spotify/custom-item tools are tucked into an "Optional" collapsible.
+- **The workspace graph is LIVE 3D**: a canvas graph built from the real
+  nodes/edges, auto-rotating, draggable to spin, clickable dots (opens the
+  inspector), found path highlighted green. Replaces the old static SVG.
+
+> **Git note (round 3):** commit `templates/index.html`,
+> `templates/workspace.html`, `static/style.css`, `static/app.js` again,
+> e.g. `fix: front page overlap, mouse-reactive UI, live 3D workspace graph`.
+
 ## Themes (old 12 neon themes removed)
 
 Six minimal editorial themes, chosen with the **theme dropdown** (top-right of
