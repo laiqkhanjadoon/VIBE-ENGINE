@@ -368,7 +368,6 @@ a { color: inherit; }
   transform: translate(-50%, -54%);
   z-index: 2;
   text-align: center;
-  will-change: translate;
 }
 .giant-title {
   font-family: "Anton", "Arial Black", sans-serif;
@@ -812,15 +811,7 @@ details.more summary:hover { color: var(--ink); }
     translate3d(var(--tx, 0px), var(--ty, 0px), 0);
   transform-style: preserve-3d;
 }
-.giant-title {
-  /* rim light follows the cursor (JS writes --sx/--sy px offsets) */
-  text-shadow:
-    var(--sx, 1px) var(--sy, 2px) 0 var(--title-shade),
-    2px 2px 0 var(--title-shade),
-    3px 3px 0 var(--title-shade),
-    5px 7px 22px var(--title-shade),
-    var(--gx, 0px) var(--gy, 0px) 34px var(--glow);
-}
+/* title shadow is now written by JS (style.textShadow) — see initTitleReactive */
 
 /* --- 2. Gentle float on boards/cards (staggered, paused on interact) --- */
 @keyframes board-float {

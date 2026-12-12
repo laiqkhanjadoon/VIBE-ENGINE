@@ -201,38 +201,33 @@ function initFrontTilt() {
    Targets only the title (the world tilt in initFrontTilt is untouched).
    Resets to neutral on mouseleave/idle; disabled for reduced-motion/mobile. */
 function initTitleReactive() {
-  const wrap = document.querySelector(".title-wrap");
-  if (!wrap) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || window.matchMedia("(max-width: 900px)").matches) return;
+  const el = document.querySelector(".giant-title");
+  if (!el) return;
 
   let tx = 0, ty = 0, cx = 0, cy = 0;
-  let lastMove = 0;
+  let lastMove = performance.now();
 
   window.addEventListener("mousemove", (e) => {
-    tx = e.clientX / Math.max(1, window.innerWidth) - 0.5;   // -0.5 .. 0.5
-    ty = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+    tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5);   // -0.5 .. 0.5
+    ty = (e.clientY / Math.max(1, window.innerHeight) - 0.5);
     lastMove = performance.now();
   });
   document.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
 
   (function tick() {
-    // idle for over 2.5s -> ease back to neutral
-    if (performance.now() - lastMove > 2500) { tx = 0; ty = 0; }
-    cx += (tx - cx) * 0.07;   // lerp = smooth, no jitter
-    cy += (ty - cy) * 0.07;
-    // cx/cy are -0.5..0.5 -> visible but gentle: up to ~9deg tilt, ~18px drift
-    const rx = (-cy * 2 * 6).toFixed(2);    // rotateX degrees
-    const ry = (cx * 2 * 9).toFixed(2);     // rotateY degrees
-    wrap.style.setProperty("--rx", rx + "deg");
-    wrap.style.setProperty("--ry", ry + "deg");
-    wrap.style.setProperty("--tx", (cx * 36).toFixed(1) + "px");
-    wrap.style.setProperty("--ty", (cy * 24).toFixed(1) + "px");
-    // rim-light shadow follows the same motion
-    wrap.style.setProperty("--sx", (1 + cx * 6).toFixed(1) + "px");
-    wrap.style.setProperty("--sy", (2 + cy * 4).toFixed(1) + "px");
-    wrap.style.setProperty("--gx", (cx * -28).toFixed(1) + "px");
-    wrap.style.setProperty("--gy", (cy * -20).toFixed(1) + "px");
+    if (performance.now() - lastMove > 3000) { tx = 0; ty = 0; }
+    cx += (tx - cx) * 0.1;   // responsive lerp
+    cy += (ty - cy) * 0.1;
+
+    // Up to 18 deg 3D tilt + 30px offset on giant-title directly
+    const rx = (-cy * 36).toFixed(2);
+    const ry = (cx * 36).toFixed(2);
+    const px = (cx * 40).toFixed(1);
+    const py = (cy * 30).toFixed(1);
+
+    el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${px}px, ${py}px, 0)`;
+    el.style.textShadow = `${(cx * 12).toFixed(1)}px ${(cy * 10).toFixed(1)}px 0 var(--title-shade), 0 0 35px var(--glow)`;
+
     requestAnimationFrame(tick);
   })();
 }
@@ -931,7 +926,7 @@ function initWorkspace() {
 
 /* ---------- Boot ---------- */
 initThemeControls();
+initTitleReactive();   // first, so nothing else can block the title response
 initFrontScene();
 initFrontTilt();
-initTitleReactive();
 initWorkspace();

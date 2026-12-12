@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=9" />
   <script>
     /* Apply the saved theme before first paint (no flash). Mirrored in app.js. */
     (function () {
@@ -103,6 +103,30 @@
         <p class="title-sub">Music · Movies · Study — find the path between any two</p>
       </div>
 
+      <!-- Self-contained mouse-reactive title effect (guaranteed to run) -->
+      <script>
+        (function () {
+          const el = document.querySelector(".giant-title");
+          if (!el) return;
+          let tx = 0, ty = 0, cx = 0, cy = 0;
+          window.addEventListener("mousemove", (e) => {
+            tx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+            ty = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+          });
+          (function tick() {
+            cx += (tx - cx) * 0.1;
+            cy += (ty - cy) * 0.1;
+            const rx = (-cy * 36).toFixed(2);
+            const ry = (cx * 36).toFixed(2);
+            const px = (cx * 40).toFixed(1);
+            const py = (cy * 30).toFixed(1);
+            el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${px}px, ${py}px, 0)`;
+            el.style.textShadow = `${(cx * 12).toFixed(1)}px ${(cy * 10).toFixed(1)}px 0 var(--title-shade), 0 0 35px var(--glow)`;
+            requestAnimationFrame(tick);
+          })();
+        })();
+      </script>
+
       <div class="float-stack" style="display:contents;">
         <!-- Music card -->
         <div class="float-card card-music-wrap" data-depth="26">
@@ -147,6 +171,6 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', filename='app.js') }}?v=7"></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=9"></script>
 </body>
 </html>
